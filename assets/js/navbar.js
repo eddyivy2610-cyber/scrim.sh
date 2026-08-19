@@ -39,9 +39,18 @@
   try {
     const raw = sessionStorage.getItem('scrim_user') || localStorage.getItem('scrim_user');
     if (raw) {
-      currentUser = Object.assign({}, currentUser, JSON.parse(raw));
+      const parsed = JSON.parse(raw);
+      currentUser = Object.assign({}, currentUser, parsed);
     }
   } catch (e) {}
+
+  // Ensure username is strictly a handle (never an email)
+  if (currentUser.username) {
+    currentUser.username = currentUser.username.replace(/^@/, '');
+    if (currentUser.username.includes('@')) {
+      currentUser.username = currentUser.username.split('@')[0];
+    }
+  }
 
   /* ── full navbar HTML ── */
   const HTML = `

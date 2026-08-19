@@ -68,12 +68,14 @@ export async function authRoutes(fastify: FastifyInstance) {
         avatarUrl: users.avatarUrl,
         totalXp: users.totalXp,
         currentStreak: users.currentStreak,
+        role: users.role,
       });
 
     const token = fastify.jwt.sign({
       id: newUser.id,
       email: newUser.email,
       username: newUser.username,
+      role: newUser.role,
     });
 
     return reply.status(201).send({
@@ -109,6 +111,7 @@ export async function authRoutes(fastify: FastifyInstance) {
       id: user.id,
       email: user.email,
       username: user.username,
+      role: user.role,
     });
 
     return reply.send({
@@ -119,6 +122,7 @@ export async function authRoutes(fastify: FastifyInstance) {
         name: user.name,
         email: user.email,
         username: user.username,
+        role: user.role,
         avatarUrl: user.avatarUrl,
         totalXp: user.totalXp,
         currentStreak: user.currentStreak,
@@ -151,6 +155,7 @@ export async function authRoutes(fastify: FastifyInstance) {
         name: user.name,
         email: user.email,
         username: user.username,
+        role: user.role,
         avatarUrl: user.avatarUrl,
         bio: user.bio,
         githubUrl: user.githubUrl,

@@ -355,6 +355,7 @@
 
   </main>
 
+  <script src="../assets/js/api.js"></script>
   <script>
     // Handle registration prompt from query params
     const params = new URLSearchParams(window.location.search);
@@ -395,7 +396,7 @@
       }
     }
 
-    function handleLogin() {
+    async function handleLogin() {
       const accountInput = document.getElementById('input-account');
       const pwdInput = document.getElementById('input-pwd');
       const errAcc = document.getElementById('error-account');
@@ -427,7 +428,26 @@
 
       if (!valid) return;
 
-      // Check registered users in local DB
+      btn.innerHTML = `<span>Connecting... ⚡</span>`;
+      btn.disabled = true;
+
+      // Try Live API Login first
+      if (window.ScrimAPI) {
+        try {
+          const res = await window.ScrimAPI.login({ login: loginId, password: pwd });
+          if (res.token && res.user) {
+            btn.innerHTML = `<span>Entering Arena... 🚀</span>`;
+            setTimeout(() => {
+              window.location.href = 'projects.html';
+            }, 400);
+            return;
+          }
+        } catch (apiErr) {
+          console.log('[Login] API connection error or invalid creds, checking local fallback:', apiErr.message);
+        }
+      }
+
+      // Check registered users in local DB fallback
       let matchedUser = null;
       try {
         const registeredUsers = JSON.parse(localStorage.getItem('scrim_registered_users') || '[]');
@@ -440,15 +460,25 @@
           errPwd.textContent = 'Incorrect password. Please try again.';
           errPwd.classList.add('visible');
           pwdInput.focus();
+          btn.innerHTML = `<span>Log In</span>`;
+          btn.disabled = false;
           return;
         }
       } catch(e) {}
 
+      let cleanUsername = loginId;
+      if (matchedUser && matchedUser.username) {
+        cleanUsername = matchedUser.username;
+      } else if (cleanUsername.includes('@')) {
+        cleanUsername = cleanUsername.split('@')[0];
+      }
+      cleanUsername = cleanUsername.replace(/^@/, '');
+
       const userSession = {
-        name: matchedUser ? matchedUser.name : loginId,
-        username: matchedUser ? matchedUser.username : loginId,
-        email: matchedUser ? matchedUser.email : `${loginId}@example.com`,
-        avatarUrl: matchedUser ? matchedUser.avatarUrl : `https://api.dicebear.com/8.x/avataaars/svg?seed=${encodeURIComponent(loginId)}&backgroundColor=6C63FF`,
+        name: matchedUser ? matchedUser.name : cleanUsername,
+        username: cleanUsername,
+        email: matchedUser ? matchedUser.email : `${cleanUsername}@example.com`,
+        avatarUrl: matchedUser ? matchedUser.avatarUrl : `https://api.dicebear.com/8.x/avataaars/svg?seed=${encodeURIComponent(cleanUsername)}&backgroundColor=6C63FF`,
         totalXp: matchedUser ? (matchedUser.totalXp || 0) : 0,
         authenticated: true
       };
@@ -457,7 +487,6 @@
       localStorage.setItem('scrim_user', JSON.stringify(userSession));
 
       btn.innerHTML = `<span>Entering Arena... 🚀</span>`;
-      btn.disabled = true;
 
       setTimeout(() => {
         window.location.href = 'projects.html';

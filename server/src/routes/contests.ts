@@ -42,7 +42,7 @@ export async function contestRoutes(fastify: FastifyInstance) {
       return reply.status(404).send({ error: 'Contest not found' });
     }
 
-    const entrants = contest.projects.map((proj, index) => ({
+    const entrants = contest.projects.map((proj: any, index: number) => ({
       rank: index + 1,
       project: {
         id: proj.id,

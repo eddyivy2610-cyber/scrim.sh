@@ -15,7 +15,7 @@ export const users = pgTable('users', {
   githubUrl: text('github_url'),
   totalXp: integer('total_xp').default(0).notNull(),
   currentStreak: integer('current_streak').default(0).notNull(),
-  role: varchar('role', { length: 20 }).default('developer').notNull(),
+  role: varchar('role', { length: 20 }).default('user').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });

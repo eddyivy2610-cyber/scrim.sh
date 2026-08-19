@@ -392,9 +392,15 @@
   </div>
 
   <!-- JavaScript Step Controller -->
+  <script src="../assets/js/api.js"></script>
   <script>
     let currentStep = 1;
-    const userData = { name: '', email: '', username: '', password: '' };
+    const userData = {
+      name: '',
+      email: '',
+      username: '',
+      password: ''
+    };
 
     function togglePasswordVisibility(inputId, btn) {
       const input = document.getElementById(inputId);
@@ -447,7 +453,7 @@
       });
     }
 
-    function nextStep() {
+    async function nextStep() {
       // Validate Step 1
       if (currentStep === 1) {
         const nameInput = document.getElementById('input-name');
@@ -536,7 +542,23 @@
         err.classList.remove('visible');
         userData.password = val;
 
-        // Store user in local registered database
+        btn.innerHTML = `<span>Creating Account... ⚡</span>`;
+        btn.disabled = true;
+
+        if (window.ScrimAPI) {
+          try {
+            await window.ScrimAPI.signup({
+              name: userData.name,
+              email: userData.email,
+              username: userData.username,
+              password: userData.password
+            });
+          } catch (apiErr) {
+            console.log('[Signup] API connection error or existing user, saving to local fallback:', apiErr.message);
+          }
+        }
+
+        // Store user in local registered database fallback
         try {
           const registeredUsers = JSON.parse(localStorage.getItem('scrim_registered_users') || '[]');
           registeredUsers.push({
@@ -553,7 +575,6 @@
 
         // Prompt user to login
         btn.innerHTML = `<span>Account Created ✓</span>`;
-        btn.disabled = true;
         setTimeout(() => {
           window.location.href = `login.html?registered=true&user=${encodeURIComponent(userData.username)}`;
         }, 400);

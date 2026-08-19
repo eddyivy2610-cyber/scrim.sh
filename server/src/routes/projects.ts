@@ -16,7 +16,7 @@ export async function projectRoutes(fastify: FastifyInstance) {
     };
 
     const allProjects = await db.query.projects.findMany({
-      where: (proj, { and, eq, ilike, or, isNull, isNotNull }) => {
+      where: (proj: any, { and, eq, ilike, or, isNull, isNotNull }: any) => {
         const conditions: any[] = [];
         if (category && category !== 'all') {
           conditions.push(eq(proj.category, category));

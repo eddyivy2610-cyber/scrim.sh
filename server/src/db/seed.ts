@@ -27,7 +27,7 @@ async function seed() {
       github_url TEXT,
       total_xp INTEGER NOT NULL DEFAULT 0,
       current_streak INTEGER NOT NULL DEFAULT 0,
-      role VARCHAR(20) NOT NULL DEFAULT 'developer',
+      role VARCHAR(20) NOT NULL DEFAULT 'user',
       created_at TIMESTAMP NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMP NOT NULL DEFAULT NOW()
     );`,
@@ -151,7 +151,7 @@ async function seed() {
       githubUrl: 'https://github.com/sarahw',
       totalXp: 980,
       currentStreak: 4,
-      role: 'developer',
+      role: 'user',
     },
     {
       id: userId3,
@@ -164,7 +164,7 @@ async function seed() {
       githubUrl: 'https://github.com',
       totalXp: 500,
       currentStreak: 3,
-      role: 'developer',
+      role: 'user',
     },
   ]);
 
