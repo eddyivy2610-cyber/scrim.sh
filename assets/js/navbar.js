@@ -62,6 +62,14 @@
     </a>
 
     <!-- Center: Main Navigation Links -->
+    <button class="nav-toggle-btn" id="nav-toggle-btn" type="button" aria-label="Toggle Navigation Menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+
     <nav class="nav-links" id="nav-links-wrap" aria-label="Main navigation">
       <ul role="list" id="nav-links-list">
         ${linksHTML}
@@ -79,36 +87,16 @@
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
           </svg>
-          <span class="badge" id="notif-badge">3</span>
+          <span class="badge" id="notif-badge" style="display: none;">0</span>
         </button>
 
         <div class="nav-dropdown notif-dropdown" id="notif-dropdown" role="menu">
           <div class="notif-dropdown-header">
             <span class="notif-header-title">Notifications</span>
-            <button type="button" class="notif-mark-read" id="notif-clear-btn">Mark all read</button>
+            <button type="button" class="notif-mark-read" id="notif-clear-btn" style="display: none;">Mark all read</button>
           </div>
           <div class="notif-list" id="notif-list">
-            <a href="${ROOT}pages/leaderboard.html" class="notif-item unread">
-              <div class="notif-icon-box" style="color:#F59E0B; background:rgba(245,158,11,0.15);">⚡</div>
-              <div class="notif-text-wrap">
-                <p class="notif-msg"><strong>Web Dev Sprint #04</strong> is now live! Submit your build before Sunday.</p>
-                <span class="notif-time">2h ago</span>
-              </div>
-            </a>
-            <a href="${ROOT}pages/projects.html" class="notif-item unread">
-              <div class="notif-icon-box" style="color:#10B981; background:rgba(16,185,129,0.15);">🏆</div>
-              <div class="notif-text-wrap">
-                <p class="notif-msg">You earned <strong>+350 XP</strong> for verified contest entry!</p>
-                <span class="notif-time">5h ago</span>
-              </div>
-            </a>
-            <a href="${ROOT}pages/projects.html" class="notif-item">
-              <div class="notif-icon-box" style="color:#EC4899; background:rgba(236,72,153,0.15);">🔥</div>
-              <div class="notif-text-wrap">
-                <p class="notif-msg">Your project <strong>scrim.sh Arena</strong> received 12 new community clicks!</p>
-                <span class="notif-time">1d ago</span>
-              </div>
-            </a>
+            <!-- Dynamically populated or empty state -->
           </div>
         </div>
       </div>
@@ -249,6 +237,16 @@
   const notifBadge = document.getElementById('notif-badge');
   const notifClearBtn = document.getElementById('notif-clear-btn');
 
+  const toggleBtn = document.getElementById('nav-toggle-btn');
+  const navWrap = document.getElementById('nav-links-wrap');
+
+  if (toggleBtn && navWrap) {
+    toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      navWrap.classList.toggle('mobile-open');
+    });
+  }
+
   // Toggle user dropdown
   if (userBtn && userDropdown) {
     userBtn.addEventListener('click', (e) => {
@@ -271,15 +269,71 @@
     });
   }
 
+  /* ── Dynamic Notifications Renderer ── */
+  function renderNavbarNotifications() {
+    const listEl = document.getElementById('notif-list');
+    const badgeEl = document.getElementById('notif-badge');
+    const clearBtn = document.getElementById('notif-clear-btn');
+    if (!listEl) return;
+
+    let notifs = [];
+    try {
+      notifs = JSON.parse(localStorage.getItem('scrim_notifications') || '[]');
+    } catch(e) {}
+
+    if (notifs.length === 0) {
+      if (badgeEl) badgeEl.style.display = 'none';
+      if (clearBtn) clearBtn.style.display = 'none';
+      listEl.innerHTML = `
+        <div style="padding: 36px 16px; text-align: center; color: var(--muted); font-size: 0.8rem; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>No notifications yet</span>
+        </div>
+      `;
+      return;
+    }
+
+    const unreadCount = notifs.filter(n => n.unread).length;
+    if (badgeEl) {
+      badgeEl.textContent = unreadCount;
+      badgeEl.style.display = unreadCount > 0 ? 'flex' : 'none';
+    }
+    if (clearBtn) {
+      clearBtn.style.display = unreadCount > 0 ? 'inline-block' : 'none';
+    }
+
+    let html = '';
+    notifs.forEach(n => {
+      html += `
+        <a href="${n.link || '#'}" class="notif-item ${n.unread ? 'unread' : ''}">
+          <div class="notif-icon-box" style="${n.iconStyle || ''}">${n.icon || '⚡'}</div>
+          <div class="notif-text-wrap">
+            <p class="notif-msg">${n.msg || ''}</p>
+            <span class="notif-time">${n.time || 'just now'}</span>
+          </div>
+        </a>
+      `;
+    });
+    listEl.innerHTML = html;
+  }
+
   // Mark all notifications read
   if (notifClearBtn && notifBadge) {
     notifClearBtn.addEventListener('click', () => {
+      try {
+        const notifs = JSON.parse(localStorage.getItem('scrim_notifications') || '[]');
+        notifs.forEach(n => n.unread = false);
+        localStorage.setItem('scrim_notifications', JSON.stringify(notifs));
+      } catch(e) {}
       document.querySelectorAll('.notif-item.unread').forEach(item => {
         item.classList.remove('unread');
       });
       notifBadge.style.display = 'none';
+      notifClearBtn.style.display = 'none';
     });
   }
+
+  renderNavbarNotifications();
 
   // Close dropdowns on outside click or Escape
   document.addEventListener('click', (e) => {

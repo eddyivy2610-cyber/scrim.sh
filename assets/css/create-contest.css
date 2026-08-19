@@ -1200,3 +1200,44 @@
   border: 1px solid var(--border);
   color: var(--text);
 }
+
+/* ── CREATE CONTEST RESPONSIVE MEDIA QUERIES ── */
+@media (max-width: 1080px) {
+  .create-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .sticky-sidebar {
+    position: static;
+    top: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .form-row-2col {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .scoring-hud-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .launch-modal-actions {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .create-hero-title {
+    font-size: 1.5rem;
+  }
+
+  .rubric-checkbox-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

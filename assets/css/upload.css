@@ -596,3 +596,42 @@
   fill: none;
   stroke-width: 2;
 }
+
+/* ── UPLOAD PROJECT RESPONSIVE MEDIA QUERIES ── */
+@media (max-width: 1080px) {
+  .upload-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .upload-sticky-sidebar {
+    position: static;
+    top: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .upload-form-row {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .upload-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .upload-header-actions button {
+    flex: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .upload-page-title {
+    font-size: 1.5rem;
+  }
+
+  .banner-presets-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

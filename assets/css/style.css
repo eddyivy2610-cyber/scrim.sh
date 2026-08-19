@@ -129,6 +129,22 @@ body {
     transition: color var(--transition);
 }
 
+.nav-toggle-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 6px;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.nav-toggle-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
 .nav-links li a:hover,
 .nav-links li a.active {
     color: #fff;
@@ -1311,4 +1327,100 @@ body {
 @keyframes toast-slide-in {
   from { opacity: 0; transform: translateY(20px) scale(0.95); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* =========================================================
+       GLOBAL RESPONSIVE MEDIA QUERIES (TABLET & MOBILE)
+========================================================= */
+
+@media (max-width: 900px) {
+  .navbar {
+    padding: 0 16px;
+  }
+
+  .nav-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 72px;
+    left: 16px;
+    right: 16px;
+    background: rgba(12, 14, 24, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(20px);
+    z-index: 1000;
+  }
+
+  .nav-links.mobile-open {
+    display: block;
+    animation: fadeInDown 0.25s ease forwards;
+  }
+
+  .nav-links ul {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .nav-links li a {
+    padding: 10px 14px;
+    border-radius: 8px;
+    display: block;
+    font-size: 0.95rem;
+  }
+
+  .nav-links li a:hover,
+  .nav-links li a.active {
+    background: rgba(108, 99, 255, 0.15);
+  }
+
+  .nav-indicator {
+    display: none;
+  }
+}
+
+@media (max-width: 580px) {
+  .nav-user-info {
+    display: none;
+  }
+
+  .nav-user {
+    padding: 4px;
+    gap: 4px;
+    height: auto;
+  }
+
+  .nav-chevron {
+    display: none;
+  }
+
+  .nav-dropdown {
+    right: -10px;
+    width: calc(100vw - 32px);
+    max-width: 320px;
+  }
+
+  #scrim-toast-container {
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+  }
+
+  .scrim-toast {
+    min-width: unset;
+    width: 100%;
+  }
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
