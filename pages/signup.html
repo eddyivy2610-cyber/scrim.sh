@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up — scrim.sh</title>
+  <meta name="description"
+    content="Create your developer profile on scrim.sh. Join coding scrims, track projects, and build your engineering reputation." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    /* ── RESET & BASE TOKENS ── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #090A10;
+      --card-bg: rgba(18, 20, 32, 0.7);
+      --border: rgba(255, 255, 255, 0.1);
+      --primary: #6C63FF;
+      --primary-glow: rgba(108, 99, 255, 0.4);
+      --accent: #00D9C0;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --error: #EF4444;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 24px;
+    }
+
+    /* ── BOTTOM GLOWING AURORA (Matching reference image) ── */
+    .aurora-bg {
+      position: fixed;
+      bottom: -160px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120vw;
+      height: 520px;
+      background: radial-gradient(ellipse 60% 60% at 30% 90%, rgba(236, 72, 153, 0.35) 0%, transparent 65%),
+        radial-gradient(ellipse 70% 70% at 65% 95%, rgba(59, 130, 246, 0.45) 0%, transparent 70%),
+        radial-gradient(ellipse 80% 50% at 50% 100%, rgba(139, 92, 246, 0.3) 0%, transparent 60%);
+      filter: blur(70px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Top Left Home Link */
+    .top-home-link {
+      position: fixed;
+      top: 24px;
+      left: 28px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      z-index: 20;
+      transition: color 0.2s ease;
+    }
+
+    .top-home-link:hover {
+      color: var(--text);
+    }
+
+    .top-home-link svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* ── MAIN ONBOARDING CARD ── */
+    .signup-card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 20px;
+    }
+
+    /* Brand Logo */
+    .signup-brand-logo {
+      font-size: 2rem;
+      font-weight: 800;
+      text-decoration: none;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      transition: transform 0.2s ease;
+    }
+
+    .signup-brand-logo:hover {
+      transform: scale(1.05);
+    }
+
+    .signup-brand-logo .logo-dev {
+      color: #fff;
+    }
+
+    .signup-brand-logo .logo-board {
+      color: var(--primary);
+      text-shadow: 0 0 20px var(--primary-glow);
+    }
+
+    /* Step Heading */
+    .step-title {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.4px;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    /* Step Form Container */
+    .step-form-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      width: 100%;
+    }
+
+    .form-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .form-input-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .form-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      font-family: var(--font);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .form-input:focus {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 12px rgba(108, 99, 255, 0.2);
+    }
+
+    .form-input.error {
+      border-color: var(--error);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
+    }
+
+    .input-error-msg {
+      font-size: 0.72rem;
+      color: #F87171;
+      font-weight: 500;
+      display: none;
+    }
+
+    .input-error-msg.visible {
+      display: block;
+    }
+
+    .username-status {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #22C55E;
+      display: none;
+    }
+
+    /* Action Next / Submit Button */
+    .btn-next-step {
+      width: 100%;
+      max-width: 130px;
+      margin: 8px auto 0;
+      padding: 10px 18px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .btn-next-step:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .btn-next-step.final {
+      max-width: 180px;
+      background: linear-gradient(135deg, var(--primary), #8B5CF6);
+      border-color: transparent;
+      box-shadow: 0 0 16px var(--primary-glow);
+    }
+
+    .btn-next-step.final:hover {
+      box-shadow: 0 0 24px rgba(108, 99, 255, 0.6);
+    }
+
+    /* ── STEP PAGINATION DOTS (Matching reference image) ── */
+    .pagination-dots {
+      position: fixed;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      width: 18px;
+      border-radius: 99px;
+      background: #fff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Top Home Return Link -->
+  <a href="../index.html" class="top-home-link" aria-label="Back to home">
+    <svg viewBox="0 0 24 24">
+      <line x1="19" y1="12" x2="5" y2="12" />
+      <polyline points="12 19 5 12 12 5" />
+    </svg>
+    <span>scrim.sh</span>
+  </a>
+
+  <!-- Ambient Glowing Aurora -->
+  <div class="aurora-bg"></div>
+
+  <!-- Main Card -->
+  <main class="signup-card">
+
+    <!-- Brand Logo -->
+    <a href="../index.html" class="signup-brand-logo" aria-label="scrim.sh home">
+      <span class="logo-dev">scrim</span><span class="logo-board">.sh</span>
+    </a>
+
+    <!-- Step Title -->
+    <h1 class="step-title" id="step-title">What's your name?</h1>
+
+    <!-- Form Container -->
+    <form class="step-form-wrap" id="signup-form" onsubmit="event.preventDefault(); nextStep();">
+
+      <!-- STEP 1: Full Name -->
+      <div class="step-pane" id="step-1">
+        <div class="form-group">
+          <label class="form-label" for="input-name">Full name</label>
+          <div class="form-input-wrap">
+            <input type="text" id="input-name" class="form-input" placeholder="Enter your name" autocomplete="name"
+              autofocus />
+          </div>
+          <span class="input-error-msg" id="error-name">Name is required</span>
+        </div>
+      </div>
+
+      <!-- STEP 2: Email -->
+      <div class="step-pane" id="step-2" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="input-email">Email address</label>
+          <div class="form-input-wrap">
+            <input type="email" id="input-email" class="form-input" placeholder="you@example.com"
+              autocomplete="email" />
+          </div>
+          <span class="input-error-msg" id="error-email">Please enter a valid email</span>
+        </div>
+      </div>
+
+      <!-- STEP 3: Username -->
+      <div class="step-pane" id="step-3" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="input-username">Create username</label>
+          <div class="form-input-wrap">
+            <input type="text" id="input-username" class="form-input" placeholder="e.g. alexj" autocomplete="username"
+              oninput="handleUsernameInput(this)" />
+            <span class="username-status" id="username-avail">🟢 Available</span>
+          </div>
+          <span class="input-error-msg" id="error-username">Username is required (min 3 chars)</span>
+        </div>
+      </div>
+
+      <!-- STEP 4: Password -->
+      <div class="step-pane" id="step-4" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="input-password">Create password</label>
+          <div class="form-input-wrap">
+            <input type="password" id="input-password" class="form-input" placeholder="Min. 6 characters" autocomplete="new-password" />
+            <button type="button" class="toggle-pwd-btn" onclick="togglePasswordVisibility('input-password', this)" aria-label="Toggle password visibility" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--muted); cursor:pointer; display:flex; align-items:center; justify-content:center;">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <span class="input-error-msg" id="error-password">Password must be at least 6 characters</span>
+        </div>
+      </div>
+
+      <!-- Submit / Next Button -->
+      <button type="submit" class="btn-next-step" id="btn-action">
+        <span>Next</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="5" y1="12" x2="19" y2="12" />
+          <polyline points="12 5 19 12 12 19" />
+        </svg>
+      </button>
+
+      <!-- Footer Log In Link -->
+      <p style="font-size:0.8rem; color:var(--muted); margin-top:2px;">
+        Already have an account? <a href="login.html" style="color:#fff; font-weight:600; text-decoration:none;">Log in</a>
+      </p>
+
+    </form>
+
+  </main>
+
+  <!-- Step Pagination Dots -->
+  <div class="pagination-dots" role="tablist" aria-label="Signup steps">
+    <div class="dot active" id="dot-1" onclick="goToStep(1)"></div>
+    <div class="dot" id="dot-2" onclick="goToStep(2)"></div>
+    <div class="dot" id="dot-3" onclick="goToStep(3)"></div>
+    <div class="dot" id="dot-4" onclick="goToStep(4)"></div>
+  </div>
+
+  <!-- JavaScript Step Controller -->
+  <script>
+    let currentStep = 1;
+    const userData = { name: '', email: '', username: '', password: '' };
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+      } else {
+        input.type = 'password';
+        btn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+      }
+    }
+
+    function updateStepUI() {
+      const titleEl = document.getElementById('step-title');
+      const btn = document.getElementById('btn-action');
+
+      ['step-1', 'step-2', 'step-3', 'step-4'].forEach(id => {
+        document.getElementById(id).style.display = 'none';
+      });
+
+      if (currentStep === 1) {
+        titleEl.textContent = "What's your name?";
+        btn.innerHTML = `<span>Next</span> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`;
+        btn.classList.remove('final');
+        document.getElementById('step-1').style.display = 'block';
+        setTimeout(() => document.getElementById('input-name').focus(), 50);
+      } else if (currentStep === 2) {
+        titleEl.textContent = "What's your email?";
+        btn.innerHTML = `<span>Next</span> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`;
+        btn.classList.remove('final');
+        document.getElementById('step-2').style.display = 'block';
+        setTimeout(() => document.getElementById('input-email').focus(), 50);
+      } else if (currentStep === 3) {
+        titleEl.textContent = "Create username";
+        btn.innerHTML = `<span>Next</span> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`;
+        btn.classList.remove('final');
+        document.getElementById('step-3').style.display = 'block';
+        setTimeout(() => document.getElementById('input-username').focus(), 50);
+      } else if (currentStep === 4) {
+        titleEl.textContent = "Set your password";
+        btn.innerHTML = `<span>Enter Arena 🚀</span>`;
+        btn.classList.add('final');
+        document.getElementById('step-4').style.display = 'block';
+        setTimeout(() => document.getElementById('input-password').focus(), 50);
+      }
+
+      // Update dots
+      [1, 2, 3, 4].forEach(step => {
+        document.getElementById(`dot-${step}`).classList.toggle('active', step === currentStep);
+      });
+    }
+
+    function nextStep() {
+      // Validate Step 1
+      if (currentStep === 1) {
+        const nameInput = document.getElementById('input-name');
+        const err = document.getElementById('error-name');
+        const val = nameInput.value.trim();
+
+        if (!val) {
+          nameInput.classList.add('error');
+          err.classList.add('visible');
+          nameInput.focus();
+          return;
+        }
+
+        nameInput.classList.remove('error');
+        err.classList.remove('visible');
+        userData.name = val;
+
+        const propUser = val.toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (!document.getElementById('input-username').value) {
+          document.getElementById('input-username').value = propUser;
+        }
+
+        currentStep = 2;
+        updateStepUI();
+        return;
+      }
+
+      // Validate Step 2
+      if (currentStep === 2) {
+        const emailInput = document.getElementById('input-email');
+        const err = document.getElementById('error-email');
+        const val = emailInput.value.trim();
+
+        if (!val || !val.includes('@') || !val.includes('.')) {
+          emailInput.classList.add('error');
+          err.classList.add('visible');
+          emailInput.focus();
+          return;
+        }
+
+        emailInput.classList.remove('error');
+        err.classList.remove('visible');
+        userData.email = val;
+
+        currentStep = 3;
+        updateStepUI();
+        return;
+      }
+
+      // Validate Step 3
+      if (currentStep === 3) {
+        const userInput = document.getElementById('input-username');
+        const err = document.getElementById('error-username');
+        const val = userInput.value.trim().toLowerCase().replace(/^@/, '');
+
+        if (!val || val.length < 3) {
+          userInput.classList.add('error');
+          err.classList.add('visible');
+          userInput.focus();
+          return;
+        }
+
+        userInput.classList.remove('error');
+        err.classList.remove('visible');
+        userData.username = val;
+
+        currentStep = 4;
+        updateStepUI();
+        return;
+      }
+
+      // Validate Step 4: Password
+      if (currentStep === 4) {
+        const pwdInput = document.getElementById('input-password');
+        const err = document.getElementById('error-password');
+        const val = pwdInput.value;
+
+        if (!val || val.length < 6) {
+          pwdInput.classList.add('error');
+          err.classList.add('visible');
+          pwdInput.focus();
+          return;
+        }
+
+        pwdInput.classList.remove('error');
+        err.classList.remove('visible');
+        userData.password = val;
+
+        // Save session
+        sessionStorage.setItem('scrim_user', JSON.stringify({
+          name: userData.name,
+          email: userData.email,
+          username: userData.username,
+          authenticated: true
+        }));
+
+        // Redirect to Collection
+        window.location.href = 'projects.html';
+      }
+    }
+
+    function goToStep(step) {
+      if (step < currentStep) {
+        currentStep = step;
+        updateStepUI();
+      } else if (step > currentStep) {
+        nextStep();
+      }
+    }
+
+    function handleUsernameInput(input) {
+      const val = input.value.trim();
+      const status = document.getElementById('username-avail');
+      if (val.length >= 3) {
+        status.style.display = 'block';
+      } else {
+        status.style.display = 'none';
+      }
+    }
+  </script>
+
+</body>
+
+</html>

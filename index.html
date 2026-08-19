@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>scrim.sh — Developer Contests & Project Arena</title>
+    <meta name="description" content="scrim.sh is an open arena for developer contests, hackathons, real-time rankings, and project showcases." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+
+    <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body>
+
+    <!-- =========================================================
+       NAVBAR — injected by navbar.js
+  ========================================================= -->
+    <div id="navbar-mount"></div>
+    <script>window.NAV_ROOT = '';</script>
+    <script src="assets/js/navbar.js"></script>
+
+
+
+    <!-- =========================================================
+       HERO LANDING SECTION — scrim.sh
+    ========================================================= -->
+    <main class="hero-landing">
+        <div class="hero-content">
+            <!-- Code Symbol Icon -->
+            <div class="hero-code-icon" aria-hidden="true">&lt;/&gt;</div>
+
+            <!-- Giant Brand Title -->
+            <h1 class="hero-brand-title">
+                scrim<span>.sh</span>
+            </h1>
+
+            <!-- Tagline -->
+            <p class="hero-tagline">CODE. COMPETE. CLIMB.</p>
+
+            <!-- Description -->
+            <p class="hero-desc">
+                The coding hub for learners and builders.<br />
+                Solve scrims, build projects and climb the leaderboard.
+            </p>
+
+            <!-- Action CTAs -->
+            <div class="hero-actions">
+                <a href="pages/leaderboard.html" class="hero-btn-primary" id="hero-start-coding">
+                    Start Coding
+                    <svg viewBox="0 0 24 24">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </a>
+                <a href="pages/leaderboard.html" class="hero-btn-secondary" id="hero-explore-scrims">
+                    Explore Scrims
+                </a>
+            </div>
+        </div>
+
+        <!-- Animated Mouse Scroll Indicator -->
+        <a href="#explore" class="hero-scroll-indicator" aria-label="Scroll to explore">
+            <div class="mouse-icon" aria-hidden="true">
+                <div class="mouse-wheel"></div>
+            </div>
+            <span>SCROLL TO EXPLORE</span>
+        </a>
+    </main>
+
+    <script>
+        /* Navbar and interactions */
+    </script>
+
+</body>
+
+</html>

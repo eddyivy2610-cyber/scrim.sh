@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contests & Leaderboard — scrim.sh</title>
+  <meta name="description" content="View contest leaderboards, live rankings, and developer standings on scrim.sh." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    /* ── Page layout ── */
+    .page-body {
+      display: flex;
+      height: calc(100vh - 64px);
+      overflow: hidden;
+    }
+
+    /* (Sidebar component styles are inherited from style.css) */
+
+    /* =========================================================
+       MAIN CONTENT AREA
+    ========================================================= */
+
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Sticky podium zone */
+    .lb-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      padding: 28px 36px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Scrollable table zone */
+    .lb-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 36px 100px; /* bottom pad for me-pin */
+      position: relative;
+    }
+
+    .lb-scroll::-webkit-scrollbar { width: 5px; }
+    .lb-scroll::-webkit-scrollbar-track { background: transparent; }
+    .lb-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.08);
+      border-radius: 99px;
+    }
+
+    /* ── Leaderboard header ── */
+    .lb-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+    }
+
+    .lb-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lb-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .lb-title svg {
+      width: 22px; height: 22px;
+      fill: #F59E0B;
+      stroke: none;
+    }
+
+    .lb-subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .lb-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lb-poll-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      background: rgba(108, 99, 255, 0.1);
+      border: 1px solid rgba(108, 99, 255, 0.35);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lb-poll-btn:hover {
+      background: rgba(108, 99, 255, 0.2);
+      border-color: var(--primary);
+      box-shadow: 0 0 12px rgba(108, 99, 255, 0.25);
+      color: #fff;
+    }
+
+    .lb-poll-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--primary);
+      fill: none;
+      stroke-width: 2.2;
+    }
+
+    .poll-live-indicator {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #22C55E;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 1px 5px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .lb-filter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .lb-filter svg {
+      width: 14px; height: 14px;
+      stroke: var(--muted); fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* ── Community Poll Drawer ── */
+    .poll-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 9, 20, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1050;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .poll-drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .poll-drawer {
+      position: fixed;
+      top: 64px;
+      right: 0;
+      bottom: 0;
+      width: 420px;
+      max-width: 100vw;
+      background: #0E101D;
+      border-left: 1px solid var(--border);
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: -10px 0 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .poll-drawer.open {
+      transform: translateX(0);
+    }
+
+    .poll-drawer-header {
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .poll-drawer-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .poll-drawer-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .poll-drawer-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .poll-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .poll-close-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+    }
+
+    .poll-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .poll-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .poll-question {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .poll-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .poll-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .poll-option-item {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .poll-option-item:hover {
+      border-color: rgba(108, 99, 255, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .poll-option-item.voted {
+      border-color: var(--primary);
+      background: rgba(108, 99, 255, 0.08);
+    }
+
+    .poll-opt-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 2;
+    }
+
+    .poll-opt-author {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .poll-opt-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+
+    .poll-opt-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .poll-opt-name {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .poll-opt-project {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .poll-opt-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .poll-pct-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .poll-vote-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(108, 99, 255, 0.18);
+      border: 1px solid rgba(108, 99, 255, 0.4);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .poll-option-item.voted .poll-vote-btn {
+      background: #22C55E;
+      border-color: #22C55E;
+      color: #fff;
+    }
+
+    .poll-fill-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      background: rgba(108, 99, 255, 0.12);
+      z-index: 1;
+      border-radius: 9px;
+      transition: width 0.4s ease;
+      pointer-events: none;
+    }
+
+    /* ══════════════════════════════════
+       PODIUM — top 3
+    ══════════════════════════════════ */
+    .podium {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 44px;
+      padding: 0 12px;
+    }
+
+    /* Each podium slot */
+    .podium-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      flex: 1;
+      max-width: 200px;
+    }
+
+    /* Avatar section (above the block) */
+    .podium-avatar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 16px;
+      position: relative;
+    }
+
+    .podium-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid transparent;
+      position: relative;
+    }
+
+    .podium-slot.rank-1 .podium-avatar { border-color: #F59E0B; box-shadow: 0 0 18px rgba(245,158,11,0.4); }
+    .podium-slot.rank-2 .podium-avatar { border-color: #9CA3AF; box-shadow: 0 0 12px rgba(156,163,175,0.25); }
+    .podium-slot.rank-3 .podium-avatar { border-color: #CD7F32; box-shadow: 0 0 12px rgba(205,127,50,0.25); }
+
+    .podium-avatar img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+    }
+
+    /* Crown badge for #1 */
+    .podium-crown {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    .podium-name {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .podium-handle {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .podium-points {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .podium-slot.rank-1 .podium-points { color: #F59E0B; }
+    .podium-slot.rank-2 .podium-points { color: #9CA3AF; }
+    .podium-slot.rank-3 .podium-points { color: #CD7F32; }
+
+    /* The stepped platform block */
+    .podium-block {
+      width: 100%;
+      border-radius: 10px 10px 0 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 14px;
+      gap: 4px;
+    }
+
+    .podium-slot.rank-1 .podium-block {
+      height: 100px;
+      background: linear-gradient(180deg, rgba(245,158,11,0.18) 0%, rgba(245,158,11,0.06) 100%);
+      border: 1px solid rgba(245,158,11,0.3);
+    }
+
+    .podium-slot.rank-2 .podium-block {
+      height: 72px;
+      background: linear-gradient(180deg, rgba(156,163,175,0.12) 0%, rgba(156,163,175,0.04) 100%);
+      border: 1px solid rgba(156,163,175,0.2);
+    }
+
+    .podium-slot.rank-3 .podium-block {
+      height: 52px;
+      background: linear-gradient(180deg, rgba(205,127,50,0.12) 0%, rgba(205,127,50,0.04) 100%);
+      border: 1px solid rgba(205,127,50,0.2);
+    }
+
+    .podium-rank-badge {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .podium-slot.rank-1 .podium-rank-badge { background: #F59E0B; color: #0D0E1A; }
+    .podium-slot.rank-2 .podium-rank-badge { background: #6B7280; color: #fff; }
+    .podium-slot.rank-3 .podium-rank-badge { background: #92400E; color: #fff; }
+
+    /* ══════════════════════════════════
+       TABLE — rank 4+
+    ══════════════════════════════════ */
+    .lb-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+    }
+
+    /* Column headers */
+    .lb-table thead th {
+      padding: 0 16px 10px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .lb-table thead th.col-num     { width: 56px; }
+    .lb-table thead th.col-entries { width: 90px; text-align: center; }
+    .lb-table thead th.col-rating  { width: 110px; text-align: left; }
+    .lb-table thead th.col-pts     { text-align: right; width: 110px; }
+    .lb-table thead th.col-trend   { text-align: center; width: 75px; }
+
+    /* Rows */
+    .lb-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.16s ease;
+      cursor: default;
+    }
+
+    .lb-table tbody tr:hover { background: rgba(255,255,255,0.025); }
+    .lb-table tbody tr:last-child { border-bottom: none; }
+
+    .lb-table tbody td {
+      padding: 13px 16px;
+      vertical-align: middle;
+    }
+
+    /* Rank number */
+    .td-rank {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* Student / Player cell */
+    .td-student {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .td-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1.5px solid var(--border);
+    }
+
+    .td-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .td-name-wrap { display: flex; flex-direction: column; gap: 2px; }
+
+    .td-name {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .td-handle {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Entries count */
+    .td-entries {
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      display: inline-block;
+    }
+
+    /* Rating Pill */
+    .td-rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #F59E0B;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .td-rating svg {
+      width: 12px;
+      height: 12px;
+      fill: #F59E0B;
+    }
+
+    /* Points */
+    .td-points {
+      text-align: right;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      display: block;
+    }
+
+    /* Trend */
+    .td-trend {
+      text-align: center;
+      font-size: 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      white-space: nowrap;
+      display: block;
+    }
+
+    .trend-up   { color: #22C55E; }
+    .trend-down { color: #f87171; }
+    .trend-same { color: var(--muted); }
+
+    /* =========================================================
+       CURRENT USER ROW  (flag: data-me="true")
+    ========================================================= */
+
+    tr[data-me="true"] {
+      background: rgba(108, 99, 255, 0.07);
+      border-left: 3px solid var(--primary);
+      box-shadow: inset 0 0 0 1px rgba(108,99,255,0.2);
+    }
+
+    tr[data-me="true"]:hover {
+      background: rgba(108, 99, 255, 0.12);
+    }
+
+    tr[data-me="true"] .td-rank {
+      color: var(--primary);
+    }
+
+    tr[data-me="true"] .td-name {
+      color: #fff;
+    }
+
+    /* "You" badge next to name */
+    .you-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      font-family: 'Inter', sans-serif;
+      margin-left: 6px;
+      vertical-align: middle;
+      text-transform: uppercase;
+    }
+
+    /* =========================================================
+       PINNED "YOUR POSITION" BAR
+    ========================================================= */
+
+    .me-pin {
+      position: sticky;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+
+      display: flex;
+      align-items: center;
+      gap: 14px;
+
+      padding: 12px 24px;
+      margin: 0 -36px; /* bleed to edge */
+
+      background: rgba(13,14,26,0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(108,99,255,0.35);
+      border-bottom: 3px solid var(--primary);
+
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .me-pin.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .me-pin-label {
+      font-size: 0.7rem;
+      font-family: 'Inter', sans-serif;
+      color: var(--primary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      flex-shrink: 0;
+    }
+
+    .me-pin-rank {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .me-pin-avatar {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--primary);
+      flex-shrink: 0;
+    }
+
+    .me-pin-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .me-pin-name {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .me-pin-pts {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #F59E0B;
+      flex-shrink: 0;
+    }
+
+    .me-pin-scroll-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(108,99,255,0.15);
+      border: 1px solid rgba(108,99,255,0.3);
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.18s ease;
+    }
+
+    .me-pin-scroll-btn:hover { background: rgba(108,99,255,0.25); }
+
+    .me-pin-scroll-btn svg {
+      width: 12px; height: 12px;
+      stroke: currentColor; fill: none;
+      stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════ NAVBAR — injected by navbar.js ═══════════════ -->
+  <div id="navbar-mount"></div>
+  <script>window.NAV_ROOT = '../';</script>
+  <script src="../assets/js/navbar.js"></script>
+
+  <!-- ═══════════════ PAGE BODY ═══════════════ -->
+  <div class="page-body">
+
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar" id="contests-sidebar">
+
+      <div class="sidebar-header">
+        <h2 class="sidebar-title">Choose Contest</h2>
+      </div>
+
+      <div class="sidebar-search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="contest-search" placeholder="Search contests..." autocomplete="off" />
+      </div>
+
+      <ul class="contest-list" id="contest-list" role="list">
+
+        <li>
+          <a class="contest-item active" href="#" data-id="web-dev-sprint" role="listitem">
+            <div class="contest-icon">
+              <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </div>
+            <div class="contest-info">
+              <span class="contest-name">Web Dev Sprint</span>
+            </div>
+            <span class="contest-status status-live">Live</span>
+          </a>
+        </li>
+
+        <li>
+          <a class="contest-item" href="#" data-id="ui-challenge" role="listitem">
+            <div class="contest-icon">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            </div>
+            <div class="contest-info">
+              <span class="contest-name">UI Design Challenge</span>
+            </div>
+            <span class="contest-status status-live">Live</span>
+          </a>
+        </li>
+
+        <li>
+          <a class="contest-item" href="#" data-id="algo-battle" role="listitem">
+            <div class="contest-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+            </div>
+            <div class="contest-info">
+              <span class="contest-name">Algorithm Battle</span>
+            </div>
+            <span class="contest-status status-upcoming">Soon</span>
+          </a>
+        </li>
+
+        <li>
+          <a class="contest-item" href="#" data-id="api-hackathon" role="listitem">
+            <div class="contest-icon">
+              <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </div>
+            <div class="contest-info">
+              <span class="contest-name">API Hackathon</span>
+            </div>
+            <span class="contest-status status-upcoming">Soon</span>
+          </a>
+        </li>
+
+        <li>
+          <a class="contest-item" href="#" data-id="dbms-finals" role="listitem">
+            <div class="contest-icon">
+              <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
+            </div>
+            <div class="contest-info">
+              <span class="contest-name">DBMS Finals</span>
+            </div>
+            <span class="contest-status status-ended">Ended</span>
+          </a>
+        </li>
+
+        <li>
+          <a class="contest-item" href="#" data-id="mobile-dev" role="listitem">
+            <div class="contest-icon">
+              <svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+            </div>
+            <div class="contest-info">
+              <span class="contest-name">Mobile Dev Expo</span>
+            </div>
+            <span class="contest-status status-ended">Ended</span>
+          </a>
+        </li>
+
+        <li>
+          <a class="contest-item" href="#" data-id="oss-contrib" role="listitem">
+            <div class="contest-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+            </div>
+            <div class="contest-info">
+              <span class="contest-name">OSS Contribution</span>
+            </div>
+            <span class="contest-status status-ended">Ended</span>
+          </a>
+        </li>
+
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="create-contest.html" class="sidebar-cta sidebar-cta-primary" id="create-contest-btn">
+          <svg viewBox="0 0 24 24">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Create Contest
+        </a>
+      </div>
+
+    </aside>
+
+    <!-- ── Main leaderboard area ── -->
+    <main class="main-content" id="leaderboard-main">
+
+      <!-- ══ STICKY TOP: Header + Podium ══ -->
+      <div class="lb-sticky" id="lb-sticky-top">
+
+        <!-- Header -->
+        <div class="lb-header">
+          <div class="lb-title-wrap">
+            <h1 class="lb-title">
+              <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              LEADERBOARD
+            </h1>
+            <span class="lb-subtitle" id="lb-contest-name">Web Dev Sprint — Ranked by total points earned</span>
+          </div>
+
+          <div class="lb-header-actions">
+            <button type="button" class="lb-poll-btn" id="open-poll-btn" onclick="togglePollDrawer(true)" title="Vote in active Community Choice Poll">
+              <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+              <span>Community Poll</span>
+              <span class="poll-live-indicator">LIVE</span>
+            </button>
+
+            <button class="lb-filter" id="lb-filter-btn">
+              Overall
+              <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+        </div>
+
+      <!-- ══ PODIUM — top 3 (dynamically populated) ══ -->
+      <div class="podium" id="lb-podium" aria-label="Top 3 winners podium" style="display:none;">
+        <!-- Dynamically rendered -->
+      </div><!-- end .podium -->
+
+      </div><!-- end .lb-sticky -->
+
+      <!-- ══ SCROLLABLE SECTION: table + pinned bar ══ -->
+      <div class="lb-scroll" id="lb-scroll-area">
+
+      <!-- ══ EMPTY STATE FALLBACK ══ -->
+      <div class="lb-empty" id="lb-empty" style="display:none; padding: 64px 20px; text-align: center; flex-direction: column; align-items: center; justify-content: center; gap: 14px;">
+        <div style="width: 64px; height: 64px; border-radius: 18px; background: rgba(108,99,255,0.1); border: 1px solid rgba(108,99,255,0.25); display: flex; align-items: center; justify-content: center; color: var(--primary);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text); margin: 0;">No Entrants in this Scrim Yet</h3>
+        <p style="font-size: 0.85rem; color: var(--muted); max-width: 360px; line-height: 1.5; margin: 0;">
+          Be the first developer to submit a project into this scrim and claim the #1 spot on the podium!
+        </p>
+        <a href="upload.html" class="sidebar-cta sidebar-cta-primary" style="padding: 10px 22px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; margin-top: 4px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Enter Contest & Claim #1
+        </a>
+      </div>
+
+      <!-- ══ TABLE — rank 4+ ══ -->
+      <div class="lb-table-wrap" id="lb-table-wrap" style="display:none;">
+        <table class="lb-table" aria-label="Leaderboard rankings">
+          <thead>
+            <tr>
+              <th class="col-num">Rank</th>
+              <th>Player</th>
+              <th class="col-entries">Entries</th>
+              <th class="col-rating">Rating</th>
+              <th class="col-pts">Points</th>
+              <th class="col-trend">Trend</th>
+            </tr>
+          </thead>
+          <tbody id="lb-table-body">
+            <!-- Dynamically rendered -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pinned "Your Position" bar — shown when #me-row scrolls out of view -->
+      <div class="me-pin" id="me-pin" aria-live="polite" aria-label="Your current position">
+        <span class="me-pin-label">You</span>
+        <span class="me-pin-rank" id="me-pin-rank">#1</span>
+        <div class="me-pin-avatar">
+          <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=DevUser&backgroundColor=1C1917" alt="Your avatar" />
+        </div>
+        <span class="me-pin-name" id="me-pin-name">You</span>
+        <span class="me-pin-pts" id="me-pin-pts">0 pts</span>
+        <button class="me-pin-scroll-btn" id="me-pin-scroll" aria-label="Scroll to your position">
+          Jump to me
+          <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12l7 7 7-7"/></svg>
+        </button>
+      </div>
+
+      </div><!-- end .lb-scroll -->
+
+    </main>
+
+  </div><!-- end .page-body -->
+
+
+  <!-- =========================================================
+       COMMUNITY POLL SLIDE-OVER DRAWER
+  ========================================================= -->
+  <div class="poll-drawer-backdrop" id="poll-backdrop" onclick="togglePollDrawer(false)"></div>
+
+  <aside class="poll-drawer" id="poll-drawer" aria-label="Community Polls">
+    <div class="poll-drawer-header">
+      <div class="poll-drawer-title-wrap">
+        <span class="poll-drawer-badge">Peer Evaluation • Live</span>
+        <h2 class="poll-drawer-title">Community Choice Poll</h2>
+      </div>
+      <button type="button" class="poll-close-btn" onclick="togglePollDrawer(false)" aria-label="Close poll drawer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="poll-drawer-body">
+
+      <!-- Active Scrim Poll 1 -->
+      <div class="poll-card" id="poll-card-1">
+        <div>
+          <h3 class="poll-question">Which build had the cleanest UI architecture & smooth interactions?</h3>
+          <div class="poll-meta-row" style="margin-top:6px;">
+            <span>Web Dev Sprint • 48h left</span>
+            <span id="poll-total-votes">428 total votes</span>
+          </div>
+        </div>
+
+        <div class="poll-options-list">
+
+          <!-- Option 1 -->
+          <div class="poll-option-item" onclick="castVote(1, 'opt-1')">
+            <div class="poll-fill-bar" id="fill-opt-1" style="width: 38%;"></div>
+            <div class="poll-opt-top">
+              <div class="poll-opt-author">
+                <div class="poll-opt-avatar">
+                  <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=AlexJ&backgroundColor=6C63FF" alt="Alex J" />
+                </div>
+                <div>
+                  <div class="poll-opt-name">Alex Johnson</div>
+                  <div class="poll-opt-project">scrim.sh Arena Hub</div>
+                </div>
+              </div>
+              <div class="poll-opt-right">
+                <span class="poll-pct-label" id="pct-opt-1">38%</span>
+                <button type="button" class="poll-vote-btn" id="btn-opt-1">Vote</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Option 2 -->
+          <div class="poll-option-item" onclick="castVote(1, 'opt-2')">
+            <div class="poll-fill-bar" id="fill-opt-2" style="width: 29%;"></div>
+            <div class="poll-opt-top">
+              <div class="poll-opt-author">
+                <div class="poll-opt-avatar">
+                  <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=SarahW&backgroundColor=4C1D95" alt="Sarah W" />
+                </div>
+                <div>
+                  <div class="poll-opt-name">Sarah Williams</div>
+                  <div class="poll-opt-project">CyberTrack Analytics</div>
+                </div>
+              </div>
+              <div class="poll-opt-right">
+                <span class="poll-pct-label" id="pct-opt-2">29%</span>
+                <button type="button" class="poll-vote-btn" id="btn-opt-2">Vote</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Option 3 -->
+          <div class="poll-option-item" onclick="castVote(1, 'opt-3')">
+            <div class="poll-fill-bar" id="fill-opt-3" style="width: 21%;"></div>
+            <div class="poll-opt-top">
+              <div class="poll-opt-author">
+                <div class="poll-opt-avatar">
+                  <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=Marcus&backgroundColor=1E3A5F" alt="Marcus C" />
+                </div>
+                <div>
+                  <div class="poll-opt-name">Marcus Chen</div>
+                  <div class="poll-opt-project">CodeSphere Sandbox</div>
+                </div>
+              </div>
+              <div class="poll-opt-right">
+                <span class="poll-pct-label" id="pct-opt-3">21%</span>
+                <button type="button" class="poll-vote-btn" id="btn-opt-3">Vote</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Option 4 -->
+          <div class="poll-option-item" onclick="castVote(1, 'opt-4')">
+            <div class="poll-fill-bar" id="fill-opt-4" style="width: 12%;"></div>
+            <div class="poll-opt-top">
+              <div class="poll-opt-author">
+                <div class="poll-opt-avatar">
+                  <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=Priya&backgroundColor=065F46" alt="Priya P" />
+                </div>
+                <div>
+                  <div class="poll-opt-name">Priya Patel</div>
+                  <div class="poll-opt-project">DevPulse Dashboard</div>
+                </div>
+              </div>
+              <div class="poll-opt-right">
+                <span class="poll-pct-label" id="pct-opt-4">12%</span>
+                <button type="button" class="poll-vote-btn" id="btn-opt-4">Vote</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Information box -->
+      <div style="padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; display:flex; flex-direction:column; gap:6px;">
+        <span style="font-size:0.75rem; font-weight:700; color:var(--text);">Peer Evaluation Impact</span>
+        <p style="font-size:0.72rem; color:var(--muted); line-height:1.45;">
+          Community votes contribute directly to the Community Choice Bonus XP badge and peer standings.
+        </p>
+      </div>
+
+    </div>
+  </aside>
+
+
+  <script>
+    /* Navbar behaviour is handled by navbar.js */
+
+    /* ── Community Poll Drawer Controller ── */
+    function togglePollDrawer(open) {
+      const drawer = document.getElementById('poll-drawer');
+      const backdrop = document.getElementById('poll-backdrop');
+      const isOpen = typeof open === 'boolean' ? open : !drawer.classList.contains('open');
+
+      drawer.classList.toggle('open', isOpen);
+      backdrop.classList.toggle('open', isOpen);
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') togglePollDrawer(false);
+    });
+
+    /* ── Voting State ── */
+    const pollVotes = {
+      'opt-1': 163,
+      'opt-2': 124,
+      'opt-3': 90,
+      'opt-4': 51
+    };
+    let userVoted = false;
+
+    function castVote(pollId, optId) {
+      if (userVoted) return;
+      userVoted = true;
+
+      pollVotes[optId]++;
+      const total = Object.values(pollVotes).reduce((a, b) => a + b, 0);
+      document.getElementById('poll-total-votes').textContent = `${total} total votes`;
+
+      for (const [key, count] of Object.entries(pollVotes)) {
+        const pct = Math.round((count / total) * 100);
+        document.getElementById(`pct-${key}`).textContent = `${pct}%`;
+        document.getElementById(`fill-${key}`).style.width = `${pct}%`;
+
+        const row = document.getElementById(`btn-${key}`).closest('.poll-option-item');
+        if (key === optId) {
+          row.classList.add('voted');
+          document.getElementById(`btn-${key}`).textContent = 'Voted ✓';
+        } else {
+          document.getElementById(`btn-${key}`).textContent = `${count}`;
+          document.getElementById(`btn-${key}`).style.opacity = '0.7';
+        }
+      }
+    }
+
+    /* ── Dynamic Leaderboard Renderer ── */
+    let activeContestKey = 'Web Dev Sprint';
+
+    function getStoredEntries() {
+      try {
+        return JSON.parse(localStorage.getItem('scrim_projects') || '[]');
+      } catch(e) {
+        return [];
+      }
+    }
+
+    function renderLeaderboard() {
+      const allProjects = getStoredEntries();
+      const podiumEl = document.getElementById('lb-podium');
+      const tableWrapEl = document.getElementById('lb-table-wrap');
+      const tableBodyEl = document.getElementById('lb-table-body');
+      const emptyEl = document.getElementById('lb-empty');
+      const mePin = document.getElementById('me-pin');
+
+      // Filter contest entrants
+      const entrants = allProjects.filter(p => {
+        if (p.type !== 'contest') return false;
+        if (!activeContestKey) return true;
+        return (p.contest || '').toLowerCase().includes(activeContestKey.toLowerCase()) ||
+               (activeContestKey.toLowerCase().includes(p.contest || ''));
+      });
+
+      // Sort by score / clicks / XP
+      entrants.sort((a, b) => {
+        const scoreA = (a.clicks || 0) + (a.xp || 0);
+        const scoreB = (b.clicks || 0) + (b.xp || 0);
+        return scoreB - scoreA;
+      });
+
+      if (entrants.length === 0) {
+        podiumEl.style.display = 'none';
+        tableWrapEl.style.display = 'none';
+        emptyEl.style.display = 'flex';
+        if (mePin) mePin.classList.remove('visible');
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+
+      // ── Render Podium (Top 3) ──
+      podiumEl.style.display = 'flex';
+      let podiumHtml = '';
+
+      const top1 = entrants[0];
+      const top2 = entrants[1];
+      const top3 = entrants[2];
+
+      // Rank 2 (Left)
+      if (top2) {
+        const pts2 = ((top2.clicks || 0) + (top2.xp || 0)).toLocaleString();
+        podiumHtml += `
+          <div class="podium-slot rank-2">
+            <div class="podium-avatar-wrap">
+              <div class="podium-avatar">
+                <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=${encodeURIComponent(top2.title)}&backgroundColor=4C1D95" alt="${escapeHtml(top2.title)}" />
+              </div>
+              <span class="podium-name">${escapeHtml(top2.title)}</span>
+              <span class="podium-handle">⚡ +${top2.xp || 0} XP</span>
+              <span class="podium-points">${pts2} pts</span>
+            </div>
+            <div class="podium-block">
+              <span class="podium-rank-badge">2</span>
+            </div>
+          </div>
+        `;
+      } else {
+        podiumHtml += `
+          <div class="podium-slot rank-2" style="opacity:0.35;">
+            <div class="podium-avatar-wrap">
+              <span class="podium-name">Empty Slot</span>
+              <span class="podium-points">—</span>
+            </div>
+            <div class="podium-block"><span class="podium-rank-badge">2</span></div>
+          </div>
+        `;
+      }
+
+      // Rank 1 (Center)
+      if (top1) {
+        const pts1 = ((top1.clicks || 0) + (top1.xp || 0)).toLocaleString();
+        podiumHtml += `
+          <div class="podium-slot rank-1">
+            <div class="podium-avatar-wrap">
+              <span class="podium-crown" aria-label="Winner">👑</span>
+              <div class="podium-avatar">
+                <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=${encodeURIComponent(top1.title)}&backgroundColor=6C63FF" alt="${escapeHtml(top1.title)}" />
+              </div>
+              <span class="podium-name">${escapeHtml(top1.title)}</span>
+              <span class="podium-handle">⚡ +${top1.xp || 0} XP</span>
+              <span class="podium-points">${pts1} pts</span>
+            </div>
+            <div class="podium-block">
+              <span class="podium-rank-badge">1</span>
+            </div>
+          </div>
+        `;
+      }
+
+      // Rank 3 (Right)
+      if (top3) {
+        const pts3 = ((top3.clicks || 0) + (top3.xp || 0)).toLocaleString();
+        podiumHtml += `
+          <div class="podium-slot rank-3">
+            <div class="podium-avatar-wrap">
+              <div class="podium-avatar">
+                <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=${encodeURIComponent(top3.title)}&backgroundColor=064E3B" alt="${escapeHtml(top3.title)}" />
+              </div>
+              <span class="podium-name">${escapeHtml(top3.title)}</span>
+              <span class="podium-handle">⚡ +${top3.xp || 0} XP</span>
+              <span class="podium-points">${pts3} pts</span>
+            </div>
+            <div class="podium-block">
+              <span class="podium-rank-badge">3</span>
+            </div>
+          </div>
+        `;
+      } else {
+        podiumHtml += `
+          <div class="podium-slot rank-3" style="opacity:0.35;">
+            <div class="podium-avatar-wrap">
+              <span class="podium-name">Empty Slot</span>
+              <span class="podium-points">—</span>
+            </div>
+            <div class="podium-block"><span class="podium-rank-badge">3</span></div>
+          </div>
+        `;
+      }
+
+      podiumEl.innerHTML = podiumHtml;
+
+      // ── Render Table (Rank 4+) ──
+      const restEntrants = entrants.slice(3);
+      if (restEntrants.length > 0) {
+        tableWrapEl.style.display = 'block';
+        let tableHtml = '';
+
+        restEntrants.forEach((entry, idx) => {
+          const rank = idx + 4;
+          const pts = ((entry.clicks || 0) + (entry.xp || 0)).toLocaleString();
+          tableHtml += `
+            <tr>
+              <td><span class="td-rank">#${rank}</span></td>
+              <td>
+                <div class="td-student">
+                  <div class="td-avatar">
+                    <img src="https://api.dicebear.com/8.x/avataaars/svg?seed=${encodeURIComponent(entry.title)}&backgroundColor=831843" alt="${escapeHtml(entry.title)}" />
+                  </div>
+                  <div class="td-name-wrap">
+                    <span class="td-name">${escapeHtml(entry.title)}</span>
+                    <span class="td-handle">⚡ +${entry.xp || 0} XP</span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="td-entries">1</span></td>
+              <td>
+                <span class="td-rating">
+                  <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  5.0
+                </span>
+              </td>
+              <td><span class="td-points">${pts} pts</span></td>
+              <td><span class="td-trend trend-up">↑ 1</span></td>
+            </tr>
+          `;
+        });
+
+        tableBodyEl.innerHTML = tableHtml;
+      } else {
+        tableWrapEl.style.display = 'none';
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /* ── Contest sidebar selection ── */
+    const items = document.querySelectorAll('.contest-item');
+    const contestLabel = document.getElementById('lb-contest-name');
+
+    items.forEach(item => {
+      item.addEventListener('click', e => {
+        e.preventDefault();
+        items.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        const name = item.querySelector('.contest-name').textContent;
+        activeContestKey = name;
+        if (contestLabel) contestLabel.textContent = `${name} — Ranked by total points earned`;
+        renderLeaderboard();
+      });
+    });
+
+    /* ── Contest search filter ── */
+    document.getElementById('contest-search').addEventListener('input', function () {
+      const q = this.value.toLowerCase();
+      document.querySelectorAll('.contest-item').forEach(item => {
+        const name = item.querySelector('.contest-name').textContent.toLowerCase();
+        item.closest('li').style.display = name.includes(q) ? '' : 'none';
+      });
+    });
+
+    // Initial Leaderboard Render
+    renderLeaderboard();
+  </script>
+
+</body>
+</html>

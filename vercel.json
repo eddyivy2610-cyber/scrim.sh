@@ -1,0 +1,43 @@
+{
+  "version": 2,
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "routes": [
+    {
+      "src": "^/scrims",
+      "dest": "/pages/leaderboard.html"
+    },
+    {
+      "src": "^/collection",
+      "dest": "/pages/projects.html"
+    },
+    {
+      "src": "^/signup",
+      "dest": "/pages/signup.html"
+    },
+    {
+      "src": "^/login",
+      "dest": "/pages/login.html"
+    },
+    {
+      "src": "^/upload",
+      "dest": "/pages/upload.html"
+    },
+    {
+      "src": "^/create",
+      "dest": "/pages/create-contest.html"
+    },
+    {
+      "src": "^/about",
+      "dest": "/pages/about.html"
+    },
+    {
+      "src": "^/contact",
+      "dest": "/pages/contact.html"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/$1"
+    }
+  ]
+}

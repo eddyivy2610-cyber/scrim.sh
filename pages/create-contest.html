@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Contest — scrim.sh</title>
+  <meta name="description" content="Host, configure and launch your own decentralized coding contest or hackathon on scrim.sh." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- Global & Page Styles -->
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../assets/css/create-contest.css" />
+</head>
+
+<body>
+
+  <!-- =========================================================
+       NAVBAR — injected by navbar.js
+  ========================================================= -->
+  <div id="navbar-mount"></div>
+  <script>window.NAV_ROOT = '../';</script>
+  <script src="../assets/js/navbar.js"></script>
+
+
+  <!-- =========================================================
+       CONTEST STUDIO WORKSPACE
+  ========================================================= -->
+  <div class="contest-studio-page">
+
+    <!-- Top Action Header -->
+    <header class="studio-header">
+      <div class="studio-header-left">
+        <span class="studio-page-badge">Contest Studio • Host Arena</span>
+        <h1 class="studio-title">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.45 1-1 1H7" />
+            <path d="M14 14.66V17c0 .55.45 1 1 1h2" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+          Create & Host a Scrim
+        </h1>
+        <p class="studio-sub">Define rules, set custom evaluation rubrics, and invite developers to compete.</p>
+      </div>
+
+      <div class="studio-header-actions">
+        <button type="button" class="btn-draft" id="btn-save-draft" onclick="saveDraft()">
+          Save Draft
+        </button>
+        <button type="button" class="btn-launch-contest" id="btn-launch" onclick="launchContest()">
+          <svg viewBox="0 0 24 24">
+            <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
+            <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
+            <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/>
+            <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+          </svg>
+          Launch Contest
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Studio Grid -->
+    <main class="studio-layout">
+
+      <!-- Left Column: Contest Builder Form -->
+      <form class="studio-form" id="create-contest-form" onsubmit="event.preventDefault(); launchContest();">
+
+        <!-- 1. General Info & Brand -->
+        <section class="form-section-card">
+          <div class="section-card-header">
+            <div class="section-icon-badge">
+              <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </div>
+            <div>
+              <h2 class="section-card-title">1. General Information</h2>
+              <p class="section-card-desc">Contest name, track category, and public URL slug.</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="contest-name">
+              <span>Contest Name <span style="color:var(--primary)">*</span></span>
+              <span class="helper">Visible in Leaderboards</span>
+            </label>
+            <input
+              type="text"
+              id="contest-name"
+              class="form-input"
+              placeholder="e.g. Web Dev Velocity Sprint #04"
+              value="Web Dev Velocity Sprint #04"
+              required
+              oninput="syncPreview()"
+            />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="contest-slug">
+                <span>Public Slug URL</span>
+              </label>
+              <div class="slug-input-wrap">
+                <span class="slug-prefix">scrim.sh/c/</span>
+                <input
+                  type="text"
+                  id="contest-slug"
+                  class="slug-input"
+                  value="web-dev-velocity-04"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="contest-track">
+                <span>Category Track</span>
+              </label>
+              <select id="contest-track" class="form-select" onchange="syncPreview()">
+                <option value="Web Development" selected>Web Development</option>
+                <option value="UI/UX & Frontend">UI/UX & Frontend</option>
+                <option value="Full-Stack & APIs">Full-Stack & APIs</option>
+                <option value="AI & Algorithms">AI & Algorithms</option>
+                <option value="Open Innovation">Open Innovation</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="contest-pitch">
+              <span>Short Pitch / Tagline</span>
+              <span class="helper">Max 120 chars</span>
+            </label>
+            <input
+              type="text"
+              id="contest-pitch"
+              class="form-input"
+              maxlength="120"
+              placeholder="Build high-performance responsive web applications under 48 hours."
+              value="Build high-performance responsive web applications under 48 hours."
+              oninput="syncPreview()"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="contest-desc">
+              <span>Full Description & Submission Guidelines</span>
+            </label>
+            <textarea
+              id="contest-desc"
+              class="form-textarea"
+              placeholder="Describe the challenge objectives, submission requirements, and judging rules..."
+            >Participants must build and deploy a responsive web project. Submissions must be live and include a GitHub repo link. AI automated checks will test code structure, lighthouse performance score, and responsive layout.</textarea>
+          </div>
+        </section>
+
+        <!-- 2. Tech Stack & Timeline -->
+        <section class="form-section-card">
+          <div class="section-card-header">
+            <div class="section-icon-badge">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div>
+              <h2 class="section-card-title">2. Tech Stack & Schedule</h2>
+              <p class="section-card-desc">Allowed frameworks and contest duration.</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              <span>Allowed Technologies / Tags</span>
+              <span class="helper">Select or click to toggle</span>
+            </label>
+            <div class="tags-container" id="tech-tags-container">
+              <span class="tech-tag-chip active" onclick="toggleTag(this)">HTML5</span>
+              <span class="tech-tag-chip active" onclick="toggleTag(this)">CSS3 / Tailwind</span>
+              <span class="tech-tag-chip active" onclick="toggleTag(this)">JavaScript</span>
+              <span class="tech-tag-chip active" onclick="toggleTag(this)">React / Next.js</span>
+              <span class="tech-tag-chip" onclick="toggleTag(this)">TypeScript</span>
+              <span class="tech-tag-chip" onclick="toggleTag(this)">Node.js</span>
+              <span class="tech-tag-chip" onclick="toggleTag(this)">Python / AI</span>
+              <span class="tech-tag-chip" onclick="toggleTag(this)">Vue / Svelte</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="contest-start">
+                <span>Start Date & Time</span>
+              </label>
+              <input type="datetime-local" id="contest-start" class="form-input" value="2026-08-20T10:00" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="contest-end">
+                <span>End Date & Time</span>
+              </label>
+              <input type="datetime-local" id="contest-end" class="form-input" value="2026-08-22T23:59" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Algorithmic Checkbox Rubrics & Evaluation Engine (Frontend / Backend Split) -->
+        <section class="form-section-card">
+          <div class="section-card-header">
+            <div class="section-icon-badge">
+              <svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            </div>
+            <div>
+              <h2 class="section-card-title">3. Algorithmic Rubric & Evaluation Engine</h2>
+              <p class="section-card-desc">Select specific Frontend and Backend benchmarks. Later, the automated LLM reviewer will inspect the repo against these exact criteria.</p>
+            </div>
+          </div>
+
+          <!-- Evaluation Mode Choice -->
+          <div class="form-group">
+            <label class="form-label"><span>Evaluation Mode</span></label>
+            <div class="eval-modes-grid">
+              <div class="eval-mode-card active" onclick="selectEvalMode('ai', this)">
+                <div class="eval-mode-top">
+                  <div class="section-icon-badge" style="width:28px;height:28px;margin:0;">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8.01" y2="16"/><line x1="16" y1="16" x2="16.01" y2="16"/></svg>
+                  </div>
+                  <div class="eval-mode-radio"></div>
+                </div>
+                <div class="eval-mode-title">AI / LLM Reviewer</div>
+                <div class="eval-mode-desc">Automated LLM parses the codebase and evaluates against active criteria prompts.</div>
+              </div>
+
+              <div class="eval-mode-card" onclick="selectEvalMode('host', this)">
+                <div class="eval-mode-top">
+                  <div class="section-icon-badge" style="width:28px;height:28px;margin:0;">
+                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  </div>
+                  <div class="eval-mode-radio"></div>
+                </div>
+                <div class="eval-mode-title">Host / Judge Panel</div>
+                <div class="eval-mode-desc">You and invited judges score submissions based on these checked rubrics.</div>
+              </div>
+
+              <div class="eval-mode-card" onclick="selectEvalMode('peer', this)">
+                <div class="eval-mode-top">
+                  <div class="section-icon-badge" style="width:28px;height:28px;margin:0;">
+                    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  </div>
+                  <div class="eval-mode-radio"></div>
+                </div>
+                <div class="eval-mode-title">Community Peer Vote</div>
+                <div class="eval-mode-desc">Entrants and viewers vote on how well submissions satisfy each rubric.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Frontend / Backend Navigation Tabs -->
+          <div class="rubric-nav-tabs">
+            <button type="button" class="rubric-tab-btn active" onclick="filterRubricTab('all', this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              All Rubrics (<span id="tab-count-all">16</span>)
+            </button>
+            <button type="button" class="rubric-tab-btn" onclick="filterRubricTab('frontend', this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+              Frontend (<span id="tab-count-front">5</span>)
+            </button>
+            <button type="button" class="rubric-tab-btn" onclick="filterRubricTab('backend', this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+              Backend & API (<span id="tab-count-back">6</span>)
+            </button>
+            <button type="button" class="rubric-tab-btn" onclick="filterRubricTab('devops', this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
+              DevOps & Git (<span id="tab-count-dev">3</span>)
+            </button>
+            <button type="button" class="rubric-tab-btn" onclick="filterRubricTab('ai', this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8.01" y2="16"/><line x1="16" y1="16" x2="16.01" y2="16"/></svg>
+              AI & LLM (<span id="tab-count-ai">2</span>)
+            </button>
+          </div>
+
+          <!-- Presets -->
+          <div class="rubrics-presets-bar">
+            <span style="font-size:0.75rem; color:var(--muted); font-weight:600; margin-right:4px;">Presets:</span>
+            <button type="button" class="preset-chip-btn active" onclick="applyPreset('frontend')">Frontend & UI</button>
+            <button type="button" class="preset-chip-btn" onclick="applyPreset('backend')">Backend & API</button>
+            <button type="button" class="preset-chip-btn" onclick="applyPreset('fullstack')">Full-Stack Suite</button>
+            <button type="button" class="preset-chip-btn" onclick="applyPreset('ai')">AI & LLM Focus</button>
+            <button type="button" class="preset-chip-btn" onclick="applyPreset('all')">Check All</button>
+            <button type="button" class="preset-chip-btn" onclick="applyPreset('none')">Clear</button>
+          </div>
+
+          <!-- Algorithm Score Distribution Bar -->
+          <div class="algo-score-summary">
+            <div class="algo-score-top">
+              <div class="algo-score-stats">
+                <div class="algo-stat-item">
+                  <span class="algo-stat-label">Total Score Pool</span>
+                  <span class="algo-stat-val"><span id="stat-total-pts">100</span> pts</span>
+                </div>
+                <div class="algo-stat-item">
+                  <span class="algo-stat-label">Active Criteria</span>
+                  <span class="algo-stat-val" id="stat-criteria-count">8 items</span>
+                </div>
+              </div>
+              <span style="font-family:'JetBrains Mono', monospace; font-size:0.72rem; color:var(--primary); background:rgba(108,99,255,0.12); padding:3px 8px; border-radius:6px;">
+                LLM Review Pipeline: Ready
+              </span>
+            </div>
+
+            <!-- Proportional Bar -->
+            <div class="algo-dist-bar">
+              <div class="dist-seg dist-ui"   id="bar-front" style="width: 55%;"></div>
+              <div class="dist-seg dist-code" id="bar-back"  style="width: 30%;"></div>
+              <div class="dist-seg dist-perf" id="bar-dev"   style="width: 15%;"></div>
+              <div class="dist-seg dist-feat" id="bar-ai"    style="width: 0%;"></div>
+            </div>
+
+            <div class="algo-dist-legend">
+              <span><span class="legend-dot" style="background:#00D9C0;"></span>Frontend (<span id="leg-front">55%</span>)</span>
+              <span><span class="legend-dot" style="background:#6C63FF;"></span>Backend & API (<span id="leg-back">30%</span>)</span>
+              <span><span class="legend-dot" style="background:#F59E0B;"></span>DevOps & Specs (<span id="leg-dev">15%</span>)</span>
+              <span><span class="legend-dot" style="background:#EC4899;"></span>AI / Innovation (<span id="leg-ai">0%</span>)</span>
+            </div>
+          </div>
+
+          <!-- Checkbox Rubrics Catalog -->
+          <div class="rubric-categories-accordion" id="rubrics-catalog">
+
+            <!-- 1. FRONTEND GROUP -->
+            <div class="rubric-cat-group" data-group="frontend">
+              <div class="rubric-cat-header">
+                <div class="rubric-cat-title-wrap">
+                  <span class="section-icon-badge" style="width:24px;height:24px;margin:0;">
+                    <svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+                  </span>
+                  <span class="rubric-cat-title">Frontend & UI/UX Rubrics</span>
+                  <span class="track-pill frontend">Frontend</span>
+                </div>
+                <span class="rubric-cat-count" id="count-front">4 selected</span>
+              </div>
+              <div class="rubric-items-list">
+
+                <label class="rubric-checkbox-row checked">
+                  <input type="checkbox" class="rubric-cb-input" data-track="front" data-pts="15" checked onchange="calcScore(this)" />
+                  <div class="rubric-cb-info">
+                    <div class="rubric-cb-label-wrap">
+                      <span class="rubric-cb-name">Responsive Layouts & Viewport Adaptability</span>
+                      <span class="rubric-pts-badge">+15 pts</span>
+                    </div>
+                    <span class="rubric-cb-desc">Mobile, tablet and desktop layouts adapt cleanly without horizontal overflow or breakage.</span>
+                    <span class="llm-directive-tag"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg> LLM: Inspect media queries, flex/grid layouts & viewport consistency</span>
+                  </div>
+                </label>
+
+                <label class="rubric-checkbox-row checked">
+                  <input type="checkbox" class="rubric-cb-input" data-track="front" data-pts="15" checked onchange="calcScore(this)" />
+                  <div class="rubric-cb-info">
+                    <div class="rubric-cb-label-wrap">
+                      <span class="rubric-cb-name">Design System Harmony & Visual Polish</span>
+                      <span class="rubric-pts-badge">+15 pts</span>
+                    </div>
+                    <span class="rubric-cb-desc">Curated color palette, clear typography scale, cohesive spacing, and micro-interactions.</span>
+                    <span class="llm-directive-tag"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg> LLM: Verify CSS design tokens, hover animations & visual hierarchy</span>
+                  </div>
+                </label>
+
+                <label class="rubric-checkbox-row checked">
+                  <input type="checkbox" class="rubric-cb-input" data-track="front" data-pts="15" checked onchange="calcScore(this)" />
+                  <div class="rubric-cb-info">
+                    <div class="rubric-cb-label-wrap">
+                      <span class="rubric-cb-name">Component Modularity & State Management</span>
+                      <span class="rubric-pts-badge">+15 pts</span>
+                    </div>
+                    <span class="rubric-cb-desc">Single-responsibility components, clean prop-drilling avoidance, and predictable UI state.</span>
+                    <span class="llm-directive-tag"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg> LLM: Analyze state management patterns (Context/Zustand/Hooks) & re-render isolation</span>
+                  </div>
+                </label>
+
+                <label class="rubric-checkbox-row checked">
+                  <input type="checkbox" class="rubric-cb-input" data-track="front" data-pts="10" checked onchange="calcScore(this)" />
+                  <div class="rubric-cb-info">
+                    <div class="rubric-cb-label-wrap">
+                      <span class="rubric-cb-name">Client Performance & Asset Optimization</span>
+                      <span class="rubric-pts-badge">+10 pts</span>
+                    </div>
+                    <span class="rubric-cb-desc">Fast first contentful paint, lazy loaded images, and minimal bundle bloat.</span>
+                    <span class="llm-directive-tag"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg> LLM: Check image formatting (WebP/AVIF), script bundling & Lighthouse score</span>
+                  </div>
+                </label>
+
+                <label class="rubric-checkbox-row">
+                  <input type="checkbox" class="rubric-cb-input" data-track="front" data-pts="10" onchange="calcScore(this)" />
+                  <div class="rubric-cb-info">
+                    <div class="rubric-cb-label-wrap">
+                      <span class="rubric-cb-name">Accessibility (WCAG AA) & Semantic HTML</span>
+                      <span class="rubric-pts-badge">+10 pts</span>
+                    </div>
+                    <span class="rubric-cb-desc">Keyboard navigability, ARIA labels, semantic landmark tags, and high color contrast.</span>
+                    <span class="llm-directive-tag"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg> LLM: Validate HTML5 semantic tags, button roles, form labels & alt tags</span>
+                  </div>
+                </label>
+
+              </div>
+            </div>
+
+            <!-- 2. BACKEND GROUP -->
+            <div class="rubric-cat-group" data-group="backend">
+              <div class="rubric-cat-header">
+                <div class="rubric-cat-title-wrap">
+                  <span class="section-icon-badge" style="width:24px;height:24px;margin:0;">
+                    <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                  </span>
+                  <span class="rubric-cat-title">Backend & API Rubrics</span>
+                  <span class="track-pill backend">Backend</span>
+                </div>
+                <span class="rubric-cat-count" id="count-back">2 selected</span>
+              </div>
+              <div class="rubric-items-list">
+
+                <label class="rubric-checkbox-row checked">
+                  <input type="checkbox" class="rubric-cb-input" data-track="back" data-pts="15" checked onchange="calcScore(this)" />
+                  <div class="rubric-cb-info">
+                    <div class="rubric-cb-label-wrap">
+                      <span class="rubric-cb-name">REST / GraphQL API Architecture & Clean Routing</span>
+                      <span class="rubric-pts-badge">+15 pts</span>
+                    </div>
+                    <span class="rubric-cb-desc">Consistent HTTP verbs (GET/POST/PUT/DELETE), structured endpoints, and uniform payload responses.</span>
+                    <span class="llm-directive-tag"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg> LLM: Inspect router controllers, HTTP status codes & JSON payload structures</span>
+                  </div>
+                </label>
+
+                <label class="rubric-checkbox-row checked">
+                  <input type="checkbox" class="rubric-cb-input" data-track="back" data-pts="15" checked onchange="calcScore(this)" />
+                  <div class="rubric-cb-info">
+                    <div class="rubric-cb-label-wrap">
+                      <span class="rubric-cb-name">Database Schema Design & Query Optimization</span>
+                      <span class="rubric-pts-badge">+15 pts</span>
+                    </div>
+                    <span class="rubric-cb-desc">Normalized table relations, foreign keys, index usage, and prevention of N+1 query bottlenecks.</span>
+                    <span class="llm-directive-tag"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg> LLM: Examine SQL/ORM schemas, migrations, relations & query efficiency</span>
+                  </div>
+                </label>
+
+                <label class="rubric-checkbox-row">
+                  <input type="checkbox" class="rubric-cb-input" data-track="back" data-pts="15" onchange="calcScore(this)" />
+                  <div class="rubric-cb-info">
+                    <div class="rubric-cb-label-wrap">
+                      <span class="rubric-cb-name">Authentication & Role-Based Authorization</span>
+                      <span class="rubric-pts-badge">+15 pts</span>
+                    </div>
+                    <span class="rubric-cb-desc">Secure JWT or session tokens, password hashing (bcrypt/argon2), and protected endpoint guards.</span>
+                    <span class="llm-directive-tag"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg> LLM: Verify auth middleware, token verification & route protection guards</span>
+                  </div>
+                </label>
+
+                <label class="rubric-checkbox-row">
+                  <input type="checkbox" class="rubric-cb-input" data-track="back" data-pts="10" onchange="calcScore(this)" />
+                  <div class="rubric-cb-info">
+                    <div class="rubric-cb-label-wrap">
+                      <span class="rubric-cb-name">Input Sanitization & OWASP Security</span>
+                      <span class="rubric-pts-badge">+10 pts</span>
+                    </div>
+                    <span class="rubric-cb-desc">Validation middleware (Zod/Joi/Pydantic) preventing SQL injection, XSS, and parameter pollution.</span>
+                    <span class="llm-directive-tag"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg> LLM: Scan schema validation guards & defense against malicious payloads</span>
+                  </div>
+                </label>
+
+                <label class="rubric-checkbox-row">
+                  <input type="checkbox" class="rubric-cb-input" data-track="back" data-pts="10" onchange="calcScore(this)" />
+                  <div class="rubric-cb-info">
+                    <div class="rubric-cb-label-wrap">
+                      <span class="rubric-cb-name">Error Handling & Standardized JSON Envelopes</span>
+                      <span class="rubric-pts-badge">+10 pts</span>
+                    </div>
+                    <span class="rubric-cb-desc">Global error middleware returning clean error schemas without leaking server stack traces.</span>
+                    <span class="llm-directive-tag"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg> LLM: Verify centralized error handling middleware & response envelopes</span>
+                  </div>
+                </label>
+
+                <label class="rubric-checkbox-row">
+                  <input type="checkbox" class="rubric-cb-input" data-track="back" data-pts="10" onchange="calcScore(this)" />
+                  <div class="rubric-cb-info">
+                    <div class="rubric-cb-label-wrap">
+                      <span class="rubric-cb-name">Environment Secret Isolation (.env)</span>
+                      <span class="rubric-pts-badge">+10 pts</span>
+                    </div>
+                    <span class="rubric-cb-desc">Zero committed API keys, tokens, or database passwords in source control history.</span>
+                    <span class="llm-directive-tag"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg> LLM: Scan repo for accidental API key or secret leakage</span>
+                  </div>
+                </label>
+
+              </div>
+            </div>
+
+            <!-- 3. DEVOPS & SPECS GROUP -->
+            <div class="rubric-cat-group" data-group="devops">
+              <div class="rubric-cat-header">
+                <div class="rubric-cat-title-wrap">
+                  <span class="section-icon-badge" style="width:24px;height:24px;margin:0;">
+                    <svg viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
+                  </span>
+                  <span class="rubric-cat-title">DevOps, Deployment & Specs</span>
+                  <span class="track-pill devops">DevOps</span>
+                </div>
+                <span class="rubric-cat-count" id="count-dev">2 selected</span>
+              </div>
+              <div class="rubric-items-list">
+
+                <label class="rubric-checkbox-row checked">
+                  <input type="checkbox" class="rubric-cb-input" data-track="dev" data-pts="15" checked onchange="calcScore(this)" />
+                  <div class="rubric-cb-info">
+                    <div class="rubric-cb-label-wrap">
+                      <span class="rubric-cb-name">Live Production URL & Cloud Deployment</span>
+                      <span class="rubric-pts-badge">+15 pts</span>
+                    </div>
+                    <span class="rubric-cb-desc">Submissions include an accessible live URL hosted on Vercel, Netlify, Railway, or AWS.</span>
+                    <span class="llm-directive-tag"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg> LLM: Ping live deployment URL and check for production HTTP 200 health</span>
+                  </div>
+                </label>
+
+                <label class="rubric-checkbox-row checked">
+                  <input type="checkbox" class="rubric-cb-input" data-track="dev" data-pts="10" checked onchange="calcScore(this)" />
+                  <div class="rubric-cb-info">
+                    <div class="rubric-cb-label-wrap">
+                      <span class="rubric-cb-name">Technical Documentation & Setup README</span>
+                      <span class="rubric-pts-badge">+10 pts</span>
+                    </div>
+                    <span class="rubric-cb-desc">Comprehensive README with setup commands, architectural breakdown, and feature list.</span>
+                    <span class="llm-directive-tag"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg> LLM: Parse README.md for installation instructions, prerequisites & demo links</span>
+                  </div>
+                </label>
+
+                <label class="rubric-checkbox-row">
+                  <input type="checkbox" class="rubric-cb-input" data-track="dev" data-pts="10" onchange="calcScore(this)" />
+                  <div class="rubric-cb-info">
+                    <div class="rubric-cb-label-wrap">
+                      <span class="rubric-cb-name">Atomic Git Commits & Branch Hygiene</span>
+                      <span class="rubric-pts-badge">+10 pts</span>
+                    </div>
+                    <span class="rubric-cb-desc">Meaningful conventional commit messages (feat/fix/chore) and incremental progression.</span>
+                    <span class="llm-directive-tag"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg> LLM: Evaluate Git commit logs for atomic commit discipline</span>
+                  </div>
+                </label>
+
+              </div>
+            </div>
+
+            <!-- 4. AI & INNOVATION GROUP -->
+            <div class="rubric-cat-group" data-group="ai">
+              <div class="rubric-cat-header">
+                <div class="rubric-cat-title-wrap">
+                  <span class="section-icon-badge" style="width:24px;height:24px;margin:0;">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8.01" y2="16"/><line x1="16" y1="16" x2="16.01" y2="16"/></svg>
+                  </span>
+                  <span class="rubric-cat-title">AI & LLM Integration Rubrics</span>
+                  <span class="track-pill ai">AI / ML</span>
+                </div>
+                <span class="rubric-cat-count" id="count-ai">0 selected</span>
+              </div>
+              <div class="rubric-items-list">
+
+                <label class="rubric-checkbox-row">
+                  <input type="checkbox" class="rubric-cb-input" data-track="ai" data-pts="15" onchange="calcScore(this)" />
+                  <div class="rubric-cb-info">
+                    <div class="rubric-cb-label-wrap">
+                      <span class="rubric-cb-name">Prompt Engineering & Structured Output</span>
+                      <span class="rubric-pts-badge">+15 pts</span>
+                    </div>
+                    <span class="rubric-cb-desc">Well-crafted system prompts with deterministic JSON function-calling or schema enforcement.</span>
+                    <span class="llm-directive-tag"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg> LLM: Inspect AI prompts, temperature settings & JSON schema response handling</span>
+                  </div>
+                </label>
+
+                <label class="rubric-checkbox-row">
+                  <input type="checkbox" class="rubric-cb-input" data-track="ai" data-pts="15" onchange="calcScore(this)" />
+                  <div class="rubric-cb-info">
+                    <div class="rubric-cb-label-wrap">
+                      <span class="rubric-cb-name">Streaming Token Delivery & Low Latency UX</span>
+                      <span class="rubric-pts-badge">+15 pts</span>
+                    </div>
+                    <span class="rubric-cb-desc">Smooth real-time token streaming with instant feedback and cancellation abort controllers.</span>
+                    <span class="llm-directive-tag"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg> LLM: Verify SSE/WebSocket streaming handlers & AbortController support</span>
+                  </div>
+                </label>
+
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Add Custom Rubric Criterion with LLM Directive -->
+          <div class="custom-rubric-builder">
+            <div class="custom-builder-header">
+              <span class="custom-builder-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Custom Contest Criterion (LLM-Ready)
+              </span>
+              <span style="font-size:0.72rem; color:var(--muted);">Adds custom prompt for the reviewer</span>
+            </div>
+
+            <div class="custom-builder-inputs">
+              <select id="custom-rubric-track" class="form-select" style="padding:8px 10px; font-size:0.8rem;">
+                <option value="front">Frontend</option>
+                <option value="back">Backend</option>
+                <option value="dev">DevOps</option>
+                <option value="ai">AI / ML</option>
+              </select>
+
+              <input type="text" id="custom-rubric-name" class="form-input" style="padding:8px 12px; font-size:0.8rem;" placeholder="e.g. Implement Redis Cache for Search Results" />
+
+              <input type="number" id="custom-rubric-pts" class="form-input" style="padding:8px 10px; font-size:0.8rem;" value="15" min="5" max="50" step="5" />
+            </div>
+
+            <div class="custom-llm-row">
+              <input type="text" id="custom-rubric-directive" class="custom-llm-input" placeholder="🤖 LLM Inspection Directive: Describe what the AI reviewer should look for in code..." />
+              <button type="button" class="btn-launch-contest" style="padding:8px 16px; font-size:0.8rem;" onclick="addCustomRubric()">Add Criterion</button>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- 4. Rewards & Gamification -->
+        <section class="form-section-card">
+          <div class="section-card-header">
+            <div class="section-icon-badge">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <div>
+              <h2 class="section-card-title">4. Rewards & Gamification</h2>
+              <p class="section-card-desc">Set XP rewards and custom champion badges.</p>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="xp-pool">
+                <span>Total XP Pool Prize</span>
+              </label>
+              <input
+                type="number"
+                id="xp-pool"
+                class="form-input"
+                value="1200"
+                min="100"
+                step="50"
+                oninput="syncPreview()"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="badge-title">
+                <span>Champion Badge Title</span>
+              </label>
+              <input
+                type="text"
+                id="badge-title"
+                class="form-input"
+                value="Sprint Velocity Master"
+                placeholder="e.g. Velocity Titan"
+              />
+            </div>
+          </div>
+        </section>
+
+      </form>
+
+
+      <!-- Right Column: Live Contest Card Mockup Preview -->
+      <aside class="studio-preview-col">
+        <div class="preview-card-header">
+          <span class="preview-card-label">Live Card Preview</span>
+          <span class="preview-live-dot">Auto-updating</span>
+        </div>
+
+        <div class="mock-contest-card">
+          <div class="mock-card-banner">
+            <svg viewBox="0 0 24 24">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+              <path d="M4 22h16" />
+              <path d="M10 14.66V17c0 .55-.45 1-1 1H7" />
+              <path d="M14 14.66V17c0 .55.45 1 1 1h2" />
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+            </svg>
+            <span class="mock-card-status">Upcoming</span>
+            <span class="mock-card-track" id="mock-track">Web Development</span>
+          </div>
+
+          <div class="mock-card-body">
+            <h3 class="mock-card-title" id="mock-title">Web Dev Velocity Sprint #04</h3>
+            <p class="mock-card-desc" id="mock-desc">
+              Build high-performance responsive web applications under 48 hours.
+            </p>
+
+            <div class="mock-card-tags" id="mock-tags">
+              <span class="mock-tag">HTML5</span>
+              <span class="mock-tag">CSS3</span>
+              <span class="mock-tag">JavaScript</span>
+              <span class="mock-tag">React</span>
+            </div>
+          </div>
+
+          <div class="mock-card-footer">
+            <div class="mock-xp-pool" id="mock-xp">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>1,200 XP Pool</span>
+            </div>
+            <span class="mock-eval-mode" id="mock-mode">🤖 AI Judged</span>
+          </div>
+        </div>
+
+        <div style="padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; gap: 8px;">
+          <span style="font-size: 0.75rem; font-weight: 700; color: var(--text);">Host Privileges</span>
+          <p style="font-size: 0.72rem; color: var(--muted); line-height: 1.4;">
+            As contest creator, you can update metrics, broadcast announcements to entrants, and export final standings.
+          </p>
+        </div>
+      </aside>
+
+    </main>
+
+  </div>
+
+
+  <!-- =========================================================
+       SUCCESS CONFIRMATION MODAL
+  ========================================================= -->
+  <div class="launch-modal-overlay" id="launch-modal">
+    <div class="launch-modal">
+      <div class="launch-modal-icon">🚀</div>
+      <h3 class="launch-modal-title">Contest Created & Ready!</h3>
+      <p class="launch-modal-sub">
+        Your scrim has been published. Developers can now view rules, register, and prepare their builds.
+      </p>
+
+      <div class="launch-modal-link">
+        <span id="modal-url">scrim.sh/c/web-dev-velocity-04</span>
+        <button type="button" onclick="copyLink()" style="background:none;border:none;color:var(--primary);cursor:pointer;font-weight:600;font-size:0.75rem;">Copy</button>
+      </div>
+
+      <div class="launch-modal-actions">
+        <a href="leaderboard.html" class="launch-modal-btn primary">Go to Contests & Leaderboard</a>
+        <button type="button" class="launch-modal-btn secondary" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =========================================================
+       PAGE JAVASCRIPT
+  ========================================================= -->
+  <script>
+    let currentMode = 'AI Judged';
+
+    function syncPreview() {
+      const name = document.getElementById('contest-name').value || 'Untitled Scrim';
+      const track = document.getElementById('contest-track').value;
+      const pitch = document.getElementById('contest-pitch').value || 'No description provided yet.';
+      const xp = document.getElementById('xp-pool').value || '0';
+
+      document.getElementById('mock-title').textContent = name;
+      document.getElementById('mock-track').textContent = track;
+      document.getElementById('mock-desc').textContent = pitch;
+      document.getElementById('mock-xp').innerHTML = `
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>${Number(xp).toLocaleString()} XP Pool</span>
+      `;
+
+      // Auto-update slug if not manually edited
+      const slugInput = document.getElementById('contest-slug');
+      slugInput.value = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      document.getElementById('modal-url').textContent = `scrim.sh/c/${slugInput.value}`;
+    }
+
+    function toggleTag(el) {
+      el.classList.toggle('active');
+      const activeTags = Array.from(document.querySelectorAll('.tech-tag-chip.active')).map(t => t.textContent.replace('✓', '').trim());
+      const container = document.getElementById('mock-tags');
+      container.innerHTML = activeTags.map(t => `<span class="mock-tag">${t}</span>`).join('');
+    }
+
+    function selectEvalMode(type, cardEl) {
+      document.querySelectorAll('.eval-mode-card').forEach(c => c.classList.remove('active'));
+      cardEl.classList.add('active');
+
+      const modeBadge = document.getElementById('mock-mode');
+      if (type === 'ai') {
+        modeBadge.textContent = '🤖 AI Judged';
+      } else if (type === 'host') {
+        modeBadge.textContent = '👑 Host Judged';
+      } else {
+        modeBadge.textContent = '👥 Peer Voted';
+      }
+    }
+
+    /* ── Algorithmic Scoring & Rubrics Engine (Frontend / Backend Split) ── */
+    function filterRubricTab(tab, btnEl) {
+      document.querySelectorAll('.rubric-tab-btn').forEach(btn => btn.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      document.querySelectorAll('.rubric-cat-group').forEach(group => {
+        const groupType = group.getAttribute('data-group');
+        if (tab === 'all' || groupType === tab) {
+          group.style.display = 'block';
+        } else {
+          group.style.display = 'none';
+        }
+      });
+    }
+
+    function calcScore(inputEl) {
+      if (inputEl) {
+        const row = inputEl.closest('.rubric-checkbox-row');
+        if (row) row.classList.toggle('checked', inputEl.checked);
+      }
+
+      let ptsFront = 0, ptsBack = 0, ptsDev = 0, ptsAi = 0;
+      let countFront = 0, countBack = 0, countDev = 0, countAi = 0;
+      let totalChecked = 0;
+
+      document.querySelectorAll('.rubric-cb-input:checked').forEach(cb => {
+        const pts = parseInt(cb.getAttribute('data-pts')) || 10;
+        const track = cb.getAttribute('data-track');
+        totalChecked++;
+
+        if (track === 'front') { ptsFront += pts; countFront++; }
+        else if (track === 'back') { ptsBack += pts; countBack++; }
+        else if (track === 'dev') { ptsDev += pts; countDev++; }
+        else if (track === 'ai') { ptsAi += pts; countAi++; }
+      });
+
+      const totalPts = ptsFront + ptsBack + ptsDev + ptsAi;
+      document.getElementById('stat-total-pts').textContent = totalPts;
+      document.getElementById('stat-criteria-count').textContent = `${totalChecked} items`;
+
+      // Update category pill counters
+      if (document.getElementById('count-front')) document.getElementById('count-front').textContent = `${countFront} selected`;
+      if (document.getElementById('count-back'))  document.getElementById('count-back').textContent  = `${countBack} selected`;
+      if (document.getElementById('count-dev'))   document.getElementById('count-dev').textContent   = `${countDev} selected`;
+      if (document.getElementById('count-ai'))    document.getElementById('count-ai').textContent    = `${countAi} selected`;
+
+      // Calculate percentages
+      const pctFront = totalPts ? Math.round((ptsFront / totalPts) * 100) : 0;
+      const pctBack  = totalPts ? Math.round((ptsBack  / totalPts) * 100) : 0;
+      const pctDev   = totalPts ? Math.round((ptsDev   / totalPts) * 100) : 0;
+      const pctAi    = totalPts ? (100 - pctFront - pctBack - pctDev) : 0;
+
+      // Update dynamic distribution bar
+      document.getElementById('bar-front').style.width = `${pctFront}%`;
+      document.getElementById('bar-back').style.width  = `${pctBack}%`;
+      document.getElementById('bar-dev').style.width   = `${pctDev}%`;
+      document.getElementById('bar-ai').style.width    = `${Math.max(0, pctAi)}%`;
+
+      // Update legend labels
+      document.getElementById('leg-front').textContent = `${pctFront}%`;
+      document.getElementById('leg-back').textContent  = `${pctBack}%`;
+      document.getElementById('leg-dev').textContent   = `${pctDev}%`;
+      document.getElementById('leg-ai').textContent    = `${Math.max(0, pctAi)}%`;
+    }
+
+    function applyPreset(type) {
+      document.querySelectorAll('.preset-chip-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = event && event.target ? event.target.closest('.preset-chip-btn') : null;
+      if (activeBtn) activeBtn.classList.add('active');
+
+      const allCbs = document.querySelectorAll('.rubric-cb-input');
+
+      allCbs.forEach(cb => {
+        const track = cb.getAttribute('data-track');
+
+        if (type === 'all') {
+          cb.checked = true;
+        } else if (type === 'none') {
+          cb.checked = false;
+        } else if (type === 'frontend') {
+          cb.checked = (track === 'front' || (track === 'dev' && cb.closest('.rubric-checkbox-row').textContent.includes('Live')));
+        } else if (type === 'backend') {
+          cb.checked = (track === 'back' || (track === 'dev' && cb.closest('.rubric-checkbox-row').textContent.includes('Documentation')));
+        } else if (type === 'fullstack') {
+          cb.checked = (track === 'front' || track === 'back' || track === 'dev');
+        } else if (type === 'ai') {
+          cb.checked = (track === 'ai' || track === 'front' || (track === 'back' && cb.closest('.rubric-checkbox-row').textContent.includes('API')));
+        }
+
+        cb.closest('.rubric-checkbox-row').classList.toggle('checked', cb.checked);
+      });
+
+      calcScore();
+    }
+
+    function addCustomRubric() {
+      const trackSelect = document.getElementById('custom-rubric-track');
+      const nameInput   = document.getElementById('custom-rubric-name');
+      const ptsInput    = document.getElementById('custom-rubric-pts');
+      const dirInput    = document.getElementById('custom-rubric-directive');
+
+      const track = trackSelect.value;
+      const name = nameInput.value.trim();
+      const pts  = parseInt(ptsInput.value) || 10;
+      const directive = dirInput.value.trim() || `Inspect codebase to verify compliance with: ${name}`;
+
+      if (!name) {
+        alert('Please enter a criterion title.');
+        nameInput.focus();
+        return;
+      }
+
+      // Find appropriate category group
+      let groupSelector = '.rubric-cat-group[data-group="frontend"]';
+      if (track === 'back') groupSelector = '.rubric-cat-group[data-group="backend"]';
+      else if (track === 'dev') groupSelector = '.rubric-cat-group[data-group="devops"]';
+      else if (track === 'ai') groupSelector = '.rubric-cat-group[data-group="ai"]';
+
+      const targetGroup = document.querySelector(groupSelector);
+      const list = targetGroup.querySelector('.rubric-items-list');
+
+      const row = document.createElement('label');
+      row.className = 'rubric-checkbox-row checked';
+      row.innerHTML = `
+        <input type="checkbox" class="rubric-cb-input" data-track="${track}" data-pts="${pts}" checked onchange="calcScore(this)" />
+        <div class="rubric-cb-info">
+          <div class="rubric-cb-label-wrap">
+            <span class="rubric-cb-name">${name}</span>
+            <span class="rubric-pts-badge">+${pts} pts</span>
+          </div>
+          <span class="rubric-cb-desc">Custom host-defined benchmark rule.</span>
+          <span class="llm-directive-tag"><svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/></svg> LLM: ${directive}</span>
+        </div>
+      `;
+
+      list.appendChild(row);
+
+      nameInput.value = '';
+      dirInput.value = '';
+
+      calcScore();
+    }
+
+    function launchContest() {
+      document.getElementById('launch-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('launch-modal').classList.remove('open');
+    }
+
+    function saveDraft() {
+      const btn = document.getElementById('btn-save-draft');
+      btn.textContent = 'Draft Saved ✓';
+      btn.style.color = '#22C55E';
+      setTimeout(() => {
+        btn.textContent = 'Save Draft';
+        btn.style.color = '';
+      }, 2000);
+    }
+
+    function copyLink() {
+      navigator.clipboard.writeText(document.getElementById('modal-url').textContent);
+      alert('Contest link copied to clipboard!');
+    }
+
+    // Initialize scoring on load
+    document.addEventListener('DOMContentLoaded', () => {
+      calcScore();
+    });
+  </script>
+
+</body>
+
+</html>

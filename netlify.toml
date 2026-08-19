@@ -1,0 +1,42 @@
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/scrims"
+  to = "/pages/leaderboard.html"
+  status = 200
+
+[[redirects]]
+  from = "/collection"
+  to = "/pages/projects.html"
+  status = 200
+
+[[redirects]]
+  from = "/signup"
+  to = "/pages/signup.html"
+  status = 200
+
+[[redirects]]
+  from = "/login"
+  to = "/pages/login.html"
+  status = 200
+
+[[redirects]]
+  from = "/upload"
+  to = "/pages/upload.html"
+  status = 200
+
+[[redirects]]
+  from = "/create"
+  to = "/pages/create-contest.html"
+  status = 200
+
+[[redirects]]
+  from = "/about"
+  to = "/pages/about.html"
+  status = 200
+
+[[redirects]]
+  from = "/contact"
+  to = "/pages/contact.html"
+  status = 200

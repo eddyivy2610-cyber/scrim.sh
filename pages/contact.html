@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact & Support — scrim.sh</title>
+  <meta name="description" content="Get in touch with the scrim.sh engineering and support team." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- Global design system -->
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .contact-page {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .ambient-glow {
+      position: absolute;
+      top: 30%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 650px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(0, 217, 192, 0.15) 0%, rgba(108, 99, 255, 0.1) 50%, transparent 70%);
+      filter: blur(65px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .content-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .cs-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 99px;
+      background: rgba(0, 217, 192, 0.1);
+      border: 1px solid rgba(0, 217, 192, 0.3);
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .cs-badge-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .cs-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 2.6rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+
+    .cs-title span {
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .cs-desc {
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 540px;
+      line-height: 1.6;
+    }
+
+    /* Contact Cards */
+    .contact-channels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .contact-channels-grid { grid-template-columns: 1fr; }
+      .cs-title { font-size: 2rem; }
+    }
+
+    .contact-channel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      text-decoration: none;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .contact-channel-card:hover {
+      border-color: rgba(0, 217, 192, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .channel-icon-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .channel-name {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .channel-handle {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Quick Message Simulation Box */
+    .quick-msg-box {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .quick-msg-input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .quick-msg-input:focus {
+      border-color: var(--primary);
+    }
+
+    .quick-msg-btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--primary), #8B5CF6);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .quick-msg-btn:hover {
+      opacity: 0.92;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <div id="navbar-mount"></div>
+  <script>window.NAV_ROOT = '../';</script>
+  <script src="../assets/js/navbar.js"></script>
+
+  <!-- CONTENT -->
+  <div class="contact-page">
+    <div class="ambient-glow"></div>
+
+    <div class="content-wrap">
+      <div class="cs-badge">
+        <span class="cs-badge-pulse"></span>
+        <span>Support & Direct Channels • Coming Soon</span>
+      </div>
+
+      <h1 class="cs-title">
+        Get in Touch with <span>scrim.sh</span>
+      </h1>
+
+      <p class="cs-desc">
+        Integrated ticketing and contest organizer support channels are rolling out. Reach out directly through any of our developer channels below.
+      </p>
+
+      <!-- Channel links -->
+      <div class="contact-channels-grid">
+        <a href="https://discord.gg" target="_blank" rel="noopener" class="contact-channel-card">
+          <div class="channel-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div>
+            <div class="channel-name">Developer Discord</div>
+            <div class="channel-handle">discord.gg/scrimsh</div>
+          </div>
+        </a>
+
+        <a href="https://github.com" target="_blank" rel="noopener" class="contact-channel-card">
+          <div class="channel-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          </div>
+          <div>
+            <div class="channel-name">GitHub Community</div>
+            <div class="channel-handle">github.com/scrimsh</div>
+          </div>
+        </a>
+
+        <a href="mailto:team@scrim.sh" class="contact-channel-card">
+          <div class="channel-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <div>
+            <div class="channel-name">Email Inquiries</div>
+            <div class="channel-handle">team@scrim.sh</div>
+          </div>
+        </a>
+
+        <a href="https://twitter.com" target="_blank" rel="noopener" class="contact-channel-card">
+          <div class="channel-icon-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg>
+          </div>
+          <div>
+            <div class="channel-name">Official X / Twitter</div>
+            <div class="channel-handle">@scrim_sh</div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Quick message form -->
+      <form class="quick-msg-box" onsubmit="event.preventDefault(); handleSend(this);">
+        <input type="text" class="quick-msg-input" placeholder="Your name or handle..." required />
+        <input type="email" class="quick-msg-input" placeholder="Your email address..." required />
+        <textarea class="quick-msg-input" style="height:70px; resize:none;" placeholder="Your message or partnership inquiry..." required></textarea>
+        <button type="submit" class="quick-msg-btn" id="btn-send-msg">Send Quick Message →</button>
+      </form>
+
+    </div>
+  </div>
+
+  <script>
+    function handleSend(form) {
+      const btn = document.getElementById('btn-send-msg');
+      btn.textContent = 'Message Received ✓ We will be in touch!';
+      btn.style.background = '#22C55E';
+      form.reset();
+      setTimeout(() => {
+        btn.textContent = 'Send Quick Message →';
+        btn.style.background = '';
+      }, 3500);
+    }
+  </script>
+
+</body>
+</html>
