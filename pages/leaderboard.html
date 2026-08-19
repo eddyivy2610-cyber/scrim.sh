@@ -83,15 +83,13 @@
     }
 
     .lb-title svg {
-      width: 22px; height: 22px;
-      fill: #F59E0B;
-      stroke: none;
-    }
-
-    .lb-subtitle {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-family: 'Inter', sans-serif;
+      width: 22px;
+      height: 22px;
+      stroke: var(--primary);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .lb-header-actions {
@@ -866,14 +864,13 @@
         <div class="lb-header">
           <div class="lb-title-wrap">
             <h1 class="lb-title">
-              <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
               LEADERBOARD
             </h1>
-            <span class="lb-subtitle" id="lb-contest-name">Web Dev Sprint — Ranked by total points earned</span>
           </div>
 
           <div class="lb-header-actions">
-            <button type="button" class="lb-poll-btn" id="open-poll-btn" onclick="togglePollDrawer(true)" title="Vote in active Community Choice Poll">
+            <button type="button" class="lb-poll-btn" id="open-poll-btn" onclick="togglePollDrawer(true)" title="Vote in active Community Choice Poll" style="display: none;">
               <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
               <span>Community Poll</span>
               <span class="poll-live-indicator">LIVE</span>
@@ -1160,6 +1157,15 @@
         const scoreB = (b.clicks || 0) + (b.xp || 0);
         return scoreB - scoreA;
       });
+
+      // Poll visibility check: only show if active contest exists and allows active poll
+      const pollBtn = document.getElementById('open-poll-btn');
+      if (pollBtn) {
+        const allContests = getStoredContests();
+        const activeContestObj = allContests.find(c => (c.title || '').toLowerCase() === (activeContestKey || '').toLowerCase());
+        const isPollAllowed = Boolean(activeContestObj && (activeContestObj.hasPoll || activeContestObj.status === 'Live' || activeContestObj.status === 'live'));
+        pollBtn.style.display = isPollAllowed ? 'inline-flex' : 'none';
+      }
 
       if (entrants.length === 0) {
         podiumEl.style.display = 'none';
