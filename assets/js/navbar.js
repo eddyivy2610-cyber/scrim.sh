@@ -278,7 +278,24 @@
 
     let notifs = [];
     try {
-      notifs = JSON.parse(localStorage.getItem('scrim_notifications') || '[]');
+      const stored = localStorage.getItem('scrim_notifications');
+      if (!stored) {
+        // First Scrim notification: Welcome invitation with interactive tour
+        notifs = [
+          {
+            id: 'welcome_tour',
+            icon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
+            iconStyle: 'color: var(--primary); background: rgba(108, 99, 255, 0.18);',
+            msg: '<strong>Welcome to scrim.sh!</strong> Take an interactive 1-minute tour to explore the Arena.',
+            time: 'Just now',
+            unread: true,
+            isTour: true
+          }
+        ];
+        localStorage.setItem('scrim_notifications', JSON.stringify(notifs));
+      } else {
+        notifs = JSON.parse(stored);
+      }
     } catch(e) {}
 
     if (notifs.length === 0) {
@@ -304,9 +321,11 @@
 
     let html = '';
     notifs.forEach(n => {
+      const clickHandler = n.isTour ? `onclick="if(window.startScrimTour) window.startScrimTour();"` : '';
+      const href = n.isTour ? `javascript:void(0)` : (n.link || '#');
       html += `
-        <a href="${n.link || '#'}" class="notif-item ${n.unread ? 'unread' : ''}">
-          <div class="notif-icon-box" style="${n.iconStyle || ''}">${n.icon || '⚡'}</div>
+        <a href="${href}" ${clickHandler} class="notif-item ${n.unread ? 'unread' : ''}">
+          <div class="notif-icon-box" style="${n.iconStyle || ''}">${n.icon || ''}</div>
           <div class="notif-text-wrap">
             <p class="notif-msg">${n.msg || ''}</p>
             <span class="notif-time">${n.time || 'just now'}</span>
@@ -316,6 +335,24 @@
     });
     listEl.innerHTML = html;
   }
+
+  /* ── Lazy Load Tour Assets ── */
+  function injectTourAssets() {
+    if (!document.getElementById('tour-css-link')) {
+      const link = document.createElement('link');
+      link.id = 'tour-css-link';
+      link.rel = 'stylesheet';
+      link.href = ROOT + 'assets/css/tour.css';
+      document.head.appendChild(link);
+    }
+    if (!document.getElementById('tour-js-script')) {
+      const script = document.createElement('script');
+      script.id = 'tour-js-script';
+      script.src = ROOT + 'assets/js/tour.js';
+      document.body.appendChild(script);
+    }
+  }
+  injectTourAssets();
 
   // Mark all notifications read
   if (notifClearBtn && notifBadge) {
