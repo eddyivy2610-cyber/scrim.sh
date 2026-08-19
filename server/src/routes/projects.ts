@@ -16,14 +16,14 @@ export async function projectRoutes(fastify: FastifyInstance) {
     };
 
     const allProjects = await db.query.projects.findMany({
-      where: (proj, { and, eq, ilike, or }) => {
-        const conditions = [];
+      where: (proj, { and, eq, ilike, or, isNull, isNotNull }) => {
+        const conditions: any[] = [];
         if (category && category !== 'all') {
           conditions.push(eq(proj.category, category));
         }
         if (type && type !== 'all') {
-          if (type === 'contest') conditions.push(sql`${proj.contestId} IS NOT NULL`);
-          else if (type === 'personal') conditions.push(and(sql`${proj.contestId} IS NULL`, eq(proj.isDraft, false)));
+          if (type === 'contest') conditions.push(isNotNull(proj.contestId));
+          else if (type === 'personal') conditions.push(and(isNull(proj.contestId), eq(proj.isDraft, false)));
           else if (type === 'draft') conditions.push(eq(proj.isDraft, true));
         }
         if (search) {

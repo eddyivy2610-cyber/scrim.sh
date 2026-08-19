@@ -298,6 +298,9 @@
     <!-- Step Title -->
     <h1 class="login-title">Welcome back</h1>
 
+    <!-- Registration / Notice Alert Slot -->
+    <div id="login-alert" role="status"></div>
+
     <!-- Form Container -->
     <form class="login-form-wrap" id="login-form" onsubmit="event.preventDefault(); handleLogin();">
 
@@ -353,6 +356,34 @@
   </main>
 
   <script>
+    // Handle registration prompt from query params
+    const params = new URLSearchParams(window.location.search);
+    const isRegistered = params.get('registered');
+    const userParam = params.get('user');
+
+    if (isRegistered) {
+      const alertEl = document.getElementById('login-alert');
+      if (alertEl) {
+        alertEl.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 10px; background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35); border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; color: #22C55E; font-size: 0.84rem; text-align: left;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Account created successfully! Please enter your password to log in.</span>
+          </div>
+        `;
+      }
+    }
+
+    if (userParam) {
+      const accInput = document.getElementById('input-account');
+      if (accInput) {
+        accInput.value = userParam;
+      }
+      const pwdInput = document.getElementById('input-pwd');
+      if (pwdInput) {
+        setTimeout(() => pwdInput.focus(), 80);
+      }
+    }
+
     function togglePasswordVisibility(inputId, btn) {
       const input = document.getElementById(inputId);
       if (input.type === 'password') {
@@ -369,10 +400,13 @@
       const pwdInput = document.getElementById('input-pwd');
       const errAcc = document.getElementById('error-account');
       const errPwd = document.getElementById('error-pwd');
+      const btn = document.getElementById('btn-submit-login');
 
       let valid = true;
+      const loginId = accountInput.value.trim().toLowerCase().replace(/^@/, '');
+      const pwd = pwdInput.value;
 
-      if (!accountInput.value.trim()) {
+      if (!loginId) {
         accountInput.classList.add('error');
         errAcc.classList.add('visible');
         valid = false;
@@ -381,8 +415,9 @@
         errAcc.classList.remove('visible');
       }
 
-      if (!pwdInput.value) {
+      if (!pwd) {
         pwdInput.classList.add('error');
+        errPwd.textContent = 'Please enter your password';
         errPwd.classList.add('visible');
         valid = false;
       } else {
@@ -390,13 +425,43 @@
         errPwd.classList.remove('visible');
       }
 
-      if (valid) {
-        sessionStorage.setItem('scrim_user', JSON.stringify({
-          username: accountInput.value.trim().replace(/^@/, ''),
-          authenticated: true
-        }));
+      if (!valid) return;
+
+      // Check registered users in local DB
+      let matchedUser = null;
+      try {
+        const registeredUsers = JSON.parse(localStorage.getItem('scrim_registered_users') || '[]');
+        matchedUser = registeredUsers.find(u => 
+          u.username.toLowerCase() === loginId || u.email.toLowerCase() === loginId
+        );
+
+        if (matchedUser && matchedUser.password !== pwd) {
+          pwdInput.classList.add('error');
+          errPwd.textContent = 'Incorrect password. Please try again.';
+          errPwd.classList.add('visible');
+          pwdInput.focus();
+          return;
+        }
+      } catch(e) {}
+
+      const userSession = {
+        name: matchedUser ? matchedUser.name : loginId,
+        username: matchedUser ? matchedUser.username : loginId,
+        email: matchedUser ? matchedUser.email : `${loginId}@example.com`,
+        avatarUrl: matchedUser ? matchedUser.avatarUrl : `https://api.dicebear.com/8.x/avataaars/svg?seed=${encodeURIComponent(loginId)}&backgroundColor=6C63FF`,
+        totalXp: matchedUser ? (matchedUser.totalXp || 0) : 0,
+        authenticated: true
+      };
+
+      sessionStorage.setItem('scrim_user', JSON.stringify(userSession));
+      localStorage.setItem('scrim_user', JSON.stringify(userSession));
+
+      btn.innerHTML = `<span>Entering Arena... 🚀</span>`;
+      btn.disabled = true;
+
+      setTimeout(() => {
         window.location.href = 'projects.html';
-      }
+      }, 400);
     }
   </script>
 

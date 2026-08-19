@@ -1,0 +1,19 @@
+{
+  "name": "scrimsh-workspace",
+  "version": "1.0.0",
+  "description": "scrim.sh - Competitive Developer Platform Workspace",
+  "private": true,
+  "scripts": {
+    "setup": "npm --prefix server install && npm --prefix server run db:seed && npm --prefix server run build",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npx serve -l 3000 .",
+    "dev": "npx concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "build": "npm --prefix server run build",
+    "db:seed": "npm --prefix server run db:seed",
+    "db:studio": "npm --prefix server run db:studio"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "serve": "^14.2.3"
+  }
+}

@@ -1,17 +1,8 @@
 /**
- * navbar.js — Reusable scrim.sh Navbar Component
- * ─────────────────────────────────────────────
- * Usage: add one line to any page's <head> or before </body>:
- *
- *   <div id="navbar-mount"></div>
- *   <script src="../assets/js/navbar.js"></script>  ← adjust path depth
- *
- * The script auto-detects the current page URL and marks the
- * correct nav link as "active".
- *
- * Configuration (optional — set before loading this script):
- *   window.NAV_ROOT = '../'   // path prefix to reach the site root
- *                             // defaults to '' (same folder as index.html)
+ * navbar.js — scrim.sh Header Navigation Component
+ * ─────────────────────────────────────────────────────────────
+ * Provides top navigation with active page auto-detection,
+ * real-time notification bell dropdown, and user profile avatar menu.
  */
 
 (function () {
@@ -22,31 +13,11 @@
 
   /* ── nav link definitions ── */
   const NAV_LINKS = [
-    {
-      id: 'nav-home',
-      href: ROOT + 'index.html',
-      label: 'Home'
-    },
-    {
-      id: 'nav-scrims',
-      href: ROOT + 'pages/leaderboard.html',
-      label: 'Scrims'
-    },
-    {
-      id: 'nav-collection',
-      href: ROOT + 'pages/projects.html',
-      label: 'Collection'
-    },
-    {
-      id: 'nav-about',
-      href: ROOT + 'pages/about.html',
-      label: 'About'
-    },
-    {
-      id: 'nav-contact',
-      href: ROOT + 'pages/contact.html',
-      label: 'Contact'
-    }
+    { id: 'nav-home', href: ROOT + 'index.html', label: 'Home' },
+    { id: 'nav-scrims', href: ROOT + 'pages/leaderboard.html', label: 'Scrims' },
+    { id: 'nav-collection', href: ROOT + 'pages/projects.html', label: 'Collection' },
+    { id: 'nav-about', href: ROOT + 'pages/about.html', label: 'About' },
+    { id: 'nav-contact', href: ROOT + 'pages/contact.html', label: 'Contact' }
   ];
 
   /* ── build nav-link items HTML ── */
@@ -57,42 +28,125 @@
       </a>
     </li>`).join('');
 
+  /* ── load stored user or fallback ── */
+  let currentUser = {
+    name: 'Alex Johnson',
+    username: 'alexj',
+    avatarUrl: 'https://api.dicebear.com/8.x/avataaars/svg?seed=AlexJ&backgroundColor=6C63FF',
+    totalXp: 350
+  };
+
+  try {
+    const raw = sessionStorage.getItem('scrim_user') || localStorage.getItem('scrim_user');
+    if (raw) {
+      currentUser = Object.assign({}, currentUser, JSON.parse(raw));
+    }
+  } catch (e) {}
+
   /* ── full navbar HTML ── */
   const HTML = `
   <header class="navbar" id="main-navbar">
 
-    <div style="display: flex; align-items: center;">
-      <a href="${ROOT}index.html" class="nav-logo" aria-label="scrim.sh home">
-        <span class="logo-dev">scrim</span><span class="logo-board">.sh</span>
-      </a>
+    <!-- Left: Brand Logo -->
+    <a href="${ROOT}index.html" class="nav-logo" aria-label="scrim.sh home">
+      <span class="logo-dev">scrim</span><span class="logo-board">.sh</span>
+    </a>
 
-      <div class="nav-socials" aria-label="Social channels">
-        <a href="https://github.com" target="_blank" rel="noopener" class="icon-github" title="GitHub" aria-label="GitHub">
-          <svg viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
-        </a>
-        <a href="https://instagram.com" target="_blank" rel="noopener" class="icon-instagram" title="Instagram" aria-label="Instagram">
-          <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-        </a>
-        <a href="https://twitter.com" target="_blank" rel="noopener" class="icon-twitter" title="Twitter / X" aria-label="Twitter">
-          <svg viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg>
-        </a>
-        <a href="https://facebook.com" target="_blank" rel="noopener" class="icon-facebook" title="Facebook" aria-label="Facebook">
-          <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-        </a>
-      </div>
-    </div>
-
+    <!-- Center: Main Navigation Links -->
     <nav class="nav-links" aria-label="Main navigation">
       <ul role="list">${linksHTML}</ul>
     </nav>
 
+    <!-- Right: Notification Bell + User Account Avatar -->
     <div class="nav-right">
-      <a href="${ROOT}pages/login.html" class="nav-btn-login" id="nav-login">
-        Log In
-      </a>
-      <a href="${ROOT}pages/signup.html" class="nav-btn-get-started" id="nav-get-started">
-        Get Started
-      </a>
+
+      <!-- 1. Notification Bell -->
+      <div class="nav-dropdown-wrap" id="notif-wrap">
+        <button class="nav-bell" id="nav-bell-btn" type="button" aria-label="View notifications" aria-expanded="false">
+          <svg viewBox="0 0 24 24">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="badge" id="notif-badge">3</span>
+        </button>
+
+        <div class="nav-dropdown notif-dropdown" id="notif-dropdown" role="menu">
+          <div class="notif-dropdown-header">
+            <span class="notif-header-title">Notifications</span>
+            <button type="button" class="notif-mark-read" id="notif-clear-btn">Mark all read</button>
+          </div>
+          <div class="notif-list" id="notif-list">
+            <a href="${ROOT}pages/leaderboard.html" class="notif-item unread">
+              <div class="notif-icon-box" style="color:#F59E0B; background:rgba(245,158,11,0.15);">⚡</div>
+              <div class="notif-text-wrap">
+                <p class="notif-msg"><strong>Web Dev Sprint #04</strong> is now live! Submit your build before Sunday.</p>
+                <span class="notif-time">2h ago</span>
+              </div>
+            </a>
+            <a href="${ROOT}pages/projects.html" class="notif-item unread">
+              <div class="notif-icon-box" style="color:#10B981; background:rgba(16,185,129,0.15);">🏆</div>
+              <div class="notif-text-wrap">
+                <p class="notif-msg">You earned <strong>+350 XP</strong> for verified contest entry!</p>
+                <span class="notif-time">5h ago</span>
+              </div>
+            </a>
+            <a href="${ROOT}pages/projects.html" class="notif-item">
+              <div class="notif-icon-box" style="color:#EC4899; background:rgba(236,72,153,0.15);">🔥</div>
+              <div class="notif-text-wrap">
+                <p class="notif-msg">Your project <strong>scrim.sh Arena</strong> received 12 new community clicks!</p>
+                <span class="notif-time">1d ago</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. User Account Avatar Dropdown -->
+      <div class="nav-dropdown-wrap" id="user-wrap">
+        <button class="nav-user" id="nav-user-btn" type="button" aria-haspopup="true" aria-expanded="false">
+          <div class="nav-avatar">
+            <img src="${currentUser.avatarUrl}" id="nav-avatar-img" alt="${currentUser.name}" />
+          </div>
+          <div class="nav-user-info">
+            <span class="nav-user-name" id="nav-user-name">${currentUser.name}</span>
+            <span class="nav-user-role" id="nav-user-handle">@${currentUser.username}</span>
+          </div>
+          <div class="nav-chevron" id="nav-chevron">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </button>
+
+        <div class="nav-dropdown" id="user-dropdown" role="menu">
+          <div class="nav-dropdown-header">
+            <div class="dd-user-name" id="dd-user-name">${currentUser.name}</div>
+            <div class="dd-user-handle" id="dd-user-handle">@${currentUser.username}</div>
+            <div class="dd-user-xp" id="dd-user-xp">⚡ ${currentUser.totalXp || 0} XP Earned</div>
+          </div>
+          <div class="nav-dropdown-divider"></div>
+          <a href="${ROOT}pages/projects.html" class="nav-dropdown-item">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            My Collection
+          </a>
+          <a href="${ROOT}pages/upload.html" class="nav-dropdown-item">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Upload Project
+          </a>
+          <a href="${ROOT}pages/create-contest.html" class="nav-dropdown-item">
+            <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            Create Contest
+          </a>
+          <a href="${ROOT}pages/leaderboard.html" class="nav-dropdown-item">
+            <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            Leaderboard
+          </a>
+          <div class="nav-dropdown-divider"></div>
+          <a href="${ROOT}pages/login.html" class="nav-dropdown-item danger" id="dd-logout">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Log Out
+          </a>
+        </div>
+      </div>
+
     </div>
   </header>`;
 
@@ -128,11 +182,76 @@
     activeLink.classList.add('active');
   }
 
-  /* ── sign out handler if present ── */
+  /* ── Dropdowns Interaction Controllers ── */
+  const userBtn = document.getElementById('nav-user-btn');
+  const userDropdown = document.getElementById('user-dropdown');
+  const chevron = document.getElementById('nav-chevron');
+
+  const bellBtn = document.getElementById('nav-bell-btn');
+  const notifDropdown = document.getElementById('notif-dropdown');
+  const notifBadge = document.getElementById('notif-badge');
+  const notifClearBtn = document.getElementById('notif-clear-btn');
+
+  // Toggle user dropdown
+  if (userBtn && userDropdown) {
+    userBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (notifDropdown) notifDropdown.classList.remove('open');
+      userDropdown.classList.toggle('open');
+      if (chevron) chevron.classList.toggle('rotated');
+    });
+  }
+
+  // Toggle notification dropdown
+  if (bellBtn && notifDropdown) {
+    bellBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (userDropdown) {
+        userDropdown.classList.remove('open');
+        if (chevron) chevron.classList.remove('rotated');
+      }
+      notifDropdown.classList.toggle('open');
+    });
+  }
+
+  // Mark all notifications read
+  if (notifClearBtn && notifBadge) {
+    notifClearBtn.addEventListener('click', () => {
+      document.querySelectorAll('.notif-item.unread').forEach(item => {
+        item.classList.remove('unread');
+      });
+      notifBadge.style.display = 'none';
+    });
+  }
+
+  // Close dropdowns on outside click or Escape
+  document.addEventListener('click', (e) => {
+    if (userDropdown && !userDropdown.contains(e.target) && !userBtn.contains(e.target)) {
+      userDropdown.classList.remove('open');
+      if (chevron) chevron.classList.remove('rotated');
+    }
+    if (notifDropdown && !notifDropdown.contains(e.target) && !bellBtn.contains(e.target)) {
+      notifDropdown.classList.remove('open');
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (userDropdown) {
+        userDropdown.classList.remove('open');
+        if (chevron) chevron.classList.remove('rotated');
+      }
+      if (notifDropdown) notifDropdown.classList.remove('open');
+    }
+  });
+
+  /* ── Sign out handler ── */
   const logoutBtn = document.getElementById('dd-logout');
   if (logoutBtn) {
-    logoutBtn.addEventListener('click', () => {
-      sessionStorage.clear();
+    logoutBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      sessionStorage.removeItem('scrim_user');
+      localStorage.removeItem('scrim_user');
       location.href = ROOT + 'pages/login.html';
     });
   }

@@ -6,9 +6,10 @@ export interface AuthPayload {
   username: string;
 }
 
-declare module 'fastify' {
-  interface FastifyRequest {
-    user?: AuthPayload;
+declare module '@fastify/jwt' {
+  interface FastifyJWT {
+    payload: AuthPayload;
+    user: AuthPayload;
   }
 }
 

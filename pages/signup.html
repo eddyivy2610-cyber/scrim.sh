@@ -536,16 +536,27 @@
         err.classList.remove('visible');
         userData.password = val;
 
-        // Save session
-        sessionStorage.setItem('scrim_user', JSON.stringify({
-          name: userData.name,
-          email: userData.email,
-          username: userData.username,
-          authenticated: true
-        }));
+        // Store user in local registered database
+        try {
+          const registeredUsers = JSON.parse(localStorage.getItem('scrim_registered_users') || '[]');
+          registeredUsers.push({
+            name: userData.name,
+            email: userData.email,
+            username: userData.username,
+            password: userData.password,
+            avatarUrl: `https://api.dicebear.com/8.x/avataaars/svg?seed=${encodeURIComponent(userData.username)}&backgroundColor=6C63FF`,
+            totalXp: 0,
+            createdAt: new Date().toISOString()
+          });
+          localStorage.setItem('scrim_registered_users', JSON.stringify(registeredUsers));
+        } catch(e) {}
 
-        // Redirect to Collection
-        window.location.href = 'projects.html';
+        // Prompt user to login
+        btn.innerHTML = `<span>Account Created ✓</span>`;
+        btn.disabled = true;
+        setTimeout(() => {
+          window.location.href = `login.html?registered=true&user=${encodeURIComponent(userData.username)}`;
+        }, 400);
       }
     }
 
