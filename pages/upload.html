@@ -569,6 +569,23 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
         window.location.href = 'projects.html';
       }, 800);
     }
+
+    function populateContestSelect() {
+      const select = document.getElementById('contest-select') || document.getElementById('contest-destination');
+      if (!select) return;
+      const contests = JSON.parse(localStorage.getItem('scrim_contests') || '[]');
+      
+      let html = '';
+      if (contests.length > 0) {
+        contests.forEach(c => {
+          html += `<option value="${c.id || c.slug}">${c.title} (Active Scrim)</option>`;
+        });
+      }
+      html += `<option value="independent" ${contests.length === 0 ? 'selected' : ''}>⭐ Independent Showcase (Personal Build)</option>`;
+      select.innerHTML = html;
+    }
+
+    document.addEventListener('DOMContentLoaded', populateContestSelect);
   </script>
 
 </body>

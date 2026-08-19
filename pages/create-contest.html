@@ -941,12 +941,30 @@
     }
 
     async function launchContest() {
-      const title = document.getElementById('contest-name').value;
-      const slug = document.getElementById('contest-slug').value;
+      const nameInput = document.getElementById('contest-name');
+      const slugInput = document.getElementById('contest-slug');
+      const title = nameInput ? nameInput.value.trim() : 'New Scrim Challenge';
+      const slug = slugInput && slugInput.value.trim() ? slugInput.value.trim() : title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       
+      const newContest = {
+        id: 'contest_' + Date.now(),
+        title: title || 'Untitled Scrim',
+        slug: slug || 'scrim-' + Date.now(),
+        category: 'webdev',
+        status: 'Live',
+        xpReward: 300,
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        const stored = JSON.parse(localStorage.getItem('scrim_contests') || '[]');
+        stored.unshift(newContest);
+        localStorage.setItem('scrim_contests', JSON.stringify(stored));
+      } catch(e) {}
+
       if (window.ScrimAPI) {
         try {
-          await window.ScrimAPI.createContest({ title, slug });
+          await window.ScrimAPI.createContest({ title: newContest.title, slug: newContest.slug });
         } catch (err) {
           console.error("Failed to create contest", err);
         }

@@ -840,92 +840,8 @@
         <input type="text" id="contest-search" placeholder="Search contests..." autocomplete="off" />
       </div>
 
-      <ul class="contest-list" id="contest-list" role="list">
-
-        <li>
-          <a class="contest-item active" href="#" data-id="web-dev-sprint" role="listitem">
-            <div class="contest-icon">
-              <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            </div>
-            <div class="contest-info">
-              <span class="contest-name">Web Dev Sprint</span>
-            </div>
-            <span class="contest-status status-live">Live</span>
-          </a>
-        </li>
-
-        <li>
-          <a class="contest-item" href="#" data-id="ui-challenge" role="listitem">
-            <div class="contest-icon">
-              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-            </div>
-            <div class="contest-info">
-              <span class="contest-name">UI Design Challenge</span>
-            </div>
-            <span class="contest-status status-live">Live</span>
-          </a>
-        </li>
-
-        <li>
-          <a class="contest-item" href="#" data-id="algo-battle" role="listitem">
-            <div class="contest-icon">
-              <svg viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
-            </div>
-            <div class="contest-info">
-              <span class="contest-name">Algorithm Battle</span>
-            </div>
-            <span class="contest-status status-upcoming">Soon</span>
-          </a>
-        </li>
-
-        <li>
-          <a class="contest-item" href="#" data-id="api-hackathon" role="listitem">
-            <div class="contest-icon">
-              <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            </div>
-            <div class="contest-info">
-              <span class="contest-name">API Hackathon</span>
-            </div>
-            <span class="contest-status status-upcoming">Soon</span>
-          </a>
-        </li>
-
-        <li>
-          <a class="contest-item" href="#" data-id="dbms-finals" role="listitem">
-            <div class="contest-icon">
-              <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
-            </div>
-            <div class="contest-info">
-              <span class="contest-name">DBMS Finals</span>
-            </div>
-            <span class="contest-status status-ended">Ended</span>
-          </a>
-        </li>
-
-        <li>
-          <a class="contest-item" href="#" data-id="mobile-dev" role="listitem">
-            <div class="contest-icon">
-              <svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-            </div>
-            <div class="contest-info">
-              <span class="contest-name">Mobile Dev Expo</span>
-            </div>
-            <span class="contest-status status-ended">Ended</span>
-          </a>
-        </li>
-
-        <li>
-          <a class="contest-item" href="#" data-id="oss-contrib" role="listitem">
-            <div class="contest-icon">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
-            </div>
-            <div class="contest-info">
-              <span class="contest-name">OSS Contribution</span>
-            </div>
-            <span class="contest-status status-ended">Ended</span>
-          </a>
-        </li>
-
+      <ul class="contest-list" id="contest-list" role="list" style="overflow-y: auto;">
+        <!-- Dynamically populated from localStorage / API -->
       </ul>
 
       <div class="sidebar-footer">
@@ -1398,32 +1314,105 @@
         .replace(/'/g, '&#039;');
     }
 
-    /* ── Contest sidebar selection ── */
-    const items = document.querySelectorAll('.contest-item');
-    const contestLabel = document.getElementById('lb-contest-name');
+    /* ── Dynamic Contest Sidebar & Search Controller ── */
+    function getStoredContests() {
+      try {
+        return JSON.parse(localStorage.getItem('scrim_contests') || '[]');
+      } catch(e) {
+        return [];
+      }
+    }
 
-    items.forEach(item => {
-      item.addEventListener('click', e => {
-        e.preventDefault();
-        items.forEach(i => i.classList.remove('active'));
-        item.classList.add('active');
-        const name = item.querySelector('.contest-name').textContent;
-        activeContestKey = name;
-        if (contestLabel) contestLabel.textContent = `${name} — Ranked by total points earned`;
+    function renderContestSidebar(query = '') {
+      const contestListEl = document.getElementById('contest-list');
+      const allContests = getStoredContests();
+      const contestLabel = document.getElementById('lb-contest-name');
+
+      if (!contestListEl) return;
+
+      if (allContests.length === 0) {
+        contestListEl.innerHTML = `
+          <li style="padding: 24px 12px; text-align: center; color: var(--muted); font-size: 0.8rem; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span>No contests created yet</span>
+            <a href="create-contest.html" style="color: var(--primary); font-weight: 600; text-decoration: none; font-size: 0.78rem;">+ Create First Scrim</a>
+          </li>
+        `;
+        activeContestKey = '';
+        if (contestLabel) contestLabel.textContent = 'All Scrims — Ranked by total points earned';
         renderLeaderboard();
-      });
-    });
+        return;
+      }
 
-    /* ── Contest search filter ── */
-    document.getElementById('contest-search').addEventListener('input', function () {
-      const q = this.value.toLowerCase();
-      document.querySelectorAll('.contest-item').forEach(item => {
-        const name = item.querySelector('.contest-name').textContent.toLowerCase();
-        item.closest('li').style.display = name.includes(q) ? '' : 'none';
-      });
-    });
+      const q = query.trim().toLowerCase();
+      const filtered = q
+        ? allContests.filter(c => (c.title || '').toLowerCase().includes(q) || (c.category || '').toLowerCase().includes(q))
+        : allContests;
 
-    // Initial Leaderboard Render
+      if (filtered.length === 0) {
+        contestListEl.innerHTML = `
+          <li style="padding: 20px 10px; text-align: center; color: var(--muted); font-size: 0.78rem;">
+            No contests matching "${escapeHtml(query)}"
+          </li>
+        `;
+        return;
+      }
+
+      // If activeContestKey is not set or not in list, default to first contest
+      if (!activeContestKey || !allContests.some(c => c.title.toLowerCase() === activeContestKey.toLowerCase())) {
+        activeContestKey = filtered[0].title;
+      }
+
+      let html = '';
+      filtered.forEach(contest => {
+        const isActive = contest.title.toLowerCase() === activeContestKey.toLowerCase();
+        const status = contest.status || 'Live';
+        const statusClass = status.toLowerCase() === 'live' ? 'status-live' : (status.toLowerCase() === 'ended' ? 'status-ended' : 'status-upcoming');
+
+        html += `
+          <li>
+            <a class="contest-item ${isActive ? 'active' : ''}" href="#" data-title="${escapeHtml(contest.title)}" role="listitem">
+              <div class="contest-icon">
+                <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              </div>
+              <div class="contest-info">
+                <span class="contest-name">${escapeHtml(contest.title)}</span>
+              </div>
+              <span class="contest-status ${statusClass}">${escapeHtml(status)}</span>
+            </a>
+          </li>
+        `;
+      });
+
+      contestListEl.innerHTML = html;
+
+      // Bind click handlers
+      contestListEl.querySelectorAll('.contest-item').forEach(item => {
+        item.addEventListener('click', (e) => {
+          e.preventDefault();
+          contestListEl.querySelectorAll('.contest-item').forEach(i => i.classList.remove('active'));
+          item.classList.add('active');
+          activeContestKey = item.getAttribute('data-title');
+          if (contestLabel) contestLabel.textContent = `${activeContestKey} — Ranked by total points earned`;
+          renderLeaderboard();
+        });
+      });
+
+      if (contestLabel && activeContestKey) {
+        contestLabel.textContent = `${activeContestKey} — Ranked by total points earned`;
+      }
+    }
+
+    /* ── Live Contest Search Popout/Scroll Filter ── */
+    const searchInput = document.getElementById('contest-search');
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        renderContestSidebar(this.value);
+      });
+    }
+
+    // Initial Renders
+    renderContestSidebar();
     renderLeaderboard();
   </script>
 
