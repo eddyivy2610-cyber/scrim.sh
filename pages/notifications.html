@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifications — scrim.sh</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  
+  <!-- Base Styles -->
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  
+  <style>
+    .notif-page-wrap {
+      max-width: 680px;
+      margin: 40px auto 80px;
+      padding: 0 16px;
+    }
+
+    .notif-page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .notif-page-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .notif-badge-pill {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    .notif-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-mark-all {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-mark-all:hover {
+      color: #fff;
+      background: rgba(108, 99, 255, 0.15);
+      border-color: rgba(108, 99, 255, 0.3);
+    }
+
+    .notif-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .notif-item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .notif-item-card.unread {
+      background: rgba(108, 99, 255, 0.06);
+      border-color: rgba(108, 99, 255, 0.25);
+    }
+
+    .notif-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .notif-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .notif-msg {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .notif-time {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .notif-empty-state {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 48px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .notif-empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+    }
+
+    .notif-empty-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .notif-empty-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      max-width: 360px;
+      line-height: 1.5;
+    }
+
+    .btn-login-prompt {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--primary), #8B5CF6);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-decoration: none;
+      margin-top: 6px;
+      transition: transform 0.2s ease;
+    }
+
+    .btn-login-prompt:hover {
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 480px) {
+      .notif-page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <div id="navbar-mount"></div>
+  <script>window.NAV_ROOT = '../';</script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/navbar.js"></script>
+
+  <!-- MAIN PAGE CONTENT -->
+  <main class="notif-page-wrap">
+    <div class="notif-page-header">
+      <h1 class="notif-page-title">
+        <span>Notifications</span>
+        <span class="notif-badge-pill" id="page-notif-count" style="display:none;">0</span>
+      </h1>
+      <div class="notif-actions">
+        <button type="button" class="btn-mark-all" id="page-clear-btn" onclick="clearAllNotifications()" style="display:none;">
+          Mark all as read
+        </button>
+      </div>
+    </div>
+
+    <!-- Notification Cards Container -->
+    <div class="notif-card-list" id="notif-page-list">
+      <!-- Dynamically populated or empty state -->
+    </div>
+  </main>
+
+  <script>
+    function renderPageNotifications() {
+      const container = document.getElementById('notif-page-list');
+      const countEl = document.getElementById('page-notif-count');
+      const clearBtn = document.getElementById('page-clear-btn');
+      if (!container) return;
+
+      const user = window.ScrimAPI ? window.ScrimAPI.getUser() : null;
+
+      // Check if user is logged in
+      if (!user) {
+        if (countEl) countEl.style.display = 'none';
+        if (clearBtn) clearBtn.style.display = 'none';
+        container.innerHTML = `
+          <div class="notif-empty-state">
+            <div class="notif-empty-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </div>
+            <div class="notif-empty-title">No notifications yet</div>
+            <div class="notif-empty-desc">Log in to view your activity, contest updates, and community awards.</div>
+            <a href="login.html" class="btn-login-prompt">
+              <span>Log In to Account</span> ➔
+            </a>
+          </div>
+        `;
+        return;
+      }
+
+      let notifs = [];
+      try {
+        notifs = JSON.parse(localStorage.getItem('scrim_notifications') || '[]');
+      } catch(e) {}
+
+      if (notifs.length === 0) {
+        if (countEl) countEl.style.display = 'none';
+        if (clearBtn) clearBtn.style.display = 'none';
+        container.innerHTML = `
+          <div class="notif-empty-state">
+            <div class="notif-empty-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </div>
+            <div class="notif-empty-title">You're all caught up!</div>
+            <div class="notif-empty-desc">There are no new notifications or activity alerts right now.</div>
+          </div>
+        `;
+        return;
+      }
+
+      const unreadCount = notifs.filter(n => n.unread).length;
+      if (countEl) {
+        if (unreadCount > 0) {
+          countEl.textContent = `${unreadCount} Unread`;
+          countEl.style.display = 'inline-block';
+        } else {
+          countEl.style.display = 'none';
+        }
+      }
+
+      if (clearBtn) {
+        clearBtn.style.display = unreadCount > 0 ? 'inline-block' : 'none';
+      }
+
+      container.innerHTML = notifs.map(n => `
+        <div class="notif-item-card ${n.unread ? 'unread' : ''}">
+          <div class="notif-icon-box" style="${n.iconStyle || 'color: var(--primary); background: rgba(108, 99, 255, 0.15);'}">
+            ${n.icon || '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>'}
+          </div>
+          <div class="notif-content">
+            <div class="notif-msg">${n.msg}</div>
+            <div class="notif-time">${n.time}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function clearAllNotifications() {
+      try {
+        let notifs = JSON.parse(localStorage.getItem('scrim_notifications') || '[]');
+        notifs = notifs.map(n => ({ ...n, unread: false }));
+        localStorage.setItem('scrim_notifications', JSON.stringify(notifs));
+      } catch(e) {}
+      renderPageNotifications();
+      if (window.ScrimAPI) {
+        window.ScrimAPI.showToast('All notifications marked as read', 'info');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', renderPageNotifications);
+  </script>
+</body>
+</html>

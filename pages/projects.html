@@ -712,11 +712,19 @@
         }
       });
 
-      // Render
-      visibleProjects.forEach(proj => {
-        const cardEl = createCardElement(proj);
-        cardsContainer.appendChild(cardEl);
-      });
+      const renderCards = () => {
+        cardsContainer.innerHTML = '';
+        visibleProjects.forEach(proj => {
+          const cardEl = createCardElement(proj);
+          cardsContainer.appendChild(cardEl);
+        });
+      };
+
+      if (window.ScrimAPI && window.ScrimAPI.animateFLIP) {
+        window.ScrimAPI.animateFLIP(cardsContainer, '.project-card', renderCards);
+      } else {
+        renderCards();
+      }
 
       resultsCountEl.textContent = `Showing ${visibleProjects.length} of ${storedProjects.length} projects`;
       emptyStateEl.classList.toggle('visible', visibleProjects.length === 0);
@@ -800,8 +808,8 @@
       document.getElementById('preview-modal').classList.remove('open');
     }
 
-    /* ── Interactive Community Clicks Upvote Function ── */
-    function upvoteProject(btn, delta = 1) {
+    /* ── Interactive Community Upvote & Real-Time Particle Animation ── */
+    async function upvoteProject(btn, delta = 1) {
       const card = btn.closest('.project-card');
       if (!card) return;
 
@@ -811,8 +819,19 @@
       card.dataset.clicks = currentClicks;
 
       const scoreEl = btn.querySelector('.score-val');
-      if (scoreEl) {
+      if (scoreEl && window.ScrimAPI) {
+        window.ScrimAPI.animateCount(scoreEl, currentClicks, 400);
+        window.ScrimAPI.spawnParticle(btn, '🔥 +1 Upvote');
+      } else if (scoreEl) {
         scoreEl.textContent = currentClicks.toLocaleString();
+      }
+
+      if (window.ScrimAPI && projId && !projId.startsWith('proj_')) {
+        try {
+          await window.ScrimAPI.upvoteProject(projId);
+        } catch (e) {
+          console.log('[Upvote] API notice:', e.message);
+        }
       }
 
       // Update in localStorage

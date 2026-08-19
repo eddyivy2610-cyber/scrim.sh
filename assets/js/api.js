@@ -8,7 +8,10 @@
 (function (window) {
   'use strict';
 
-  const API_BASE_URL = window.SCRIM_API_URL || 'http://localhost:4000/api';
+  const API_BASE_URL = window.SCRIM_API_URL || 
+    (location.hostname === 'localhost' || location.hostname === '127.0.0.1' 
+      ? 'http://localhost:4000/api' 
+      : '/api');
 
   function getToken() {
     return localStorage.getItem('scrim_token') || sessionStorage.getItem('scrim_token') || '';
@@ -128,6 +131,17 @@
       return request('/auth/me');
     },
 
+    logout() {
+      setToken('');
+      localStorage.removeItem('scrim_user');
+      sessionStorage.removeItem('scrim_user');
+      showToast('Logged out successfully', 'info');
+      setTimeout(() => {
+        const root = (typeof window.NAV_ROOT !== 'undefined') ? window.NAV_ROOT : '../';
+        window.location.href = root + 'index.html';
+      }, 300);
+    },
+
     // Projects Endpoints
     async getProjects(params = {}) {
       const query = new URLSearchParams(params).toString();
@@ -183,8 +197,84 @@
         method: 'POST',
         body: JSON.stringify({ projectId }),
       });
-      showToast('Vote submitted! 🗳️', 'success');
-      return res;
+    // Real-Time Animation Helpers
+    animateCount(element, targetValue, duration = 800, prefix = '', suffix = '') {
+      if (!element) return;
+      const startValue = parseInt(element.textContent.replace(/[^0-9]/g, '') || '0', 10);
+      const startTime = performance.now();
+
+      function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const currentVal = Math.floor(startValue + (targetValue - startValue) * progress);
+        element.textContent = `${prefix}${currentVal.toLocaleString()}${suffix}`;
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          element.classList.add('score-pulse');
+          setTimeout(() => element.classList.remove('score-pulse'), 600);
+        }
+      }
+
+      requestAnimationFrame(update);
+    },
+
+    spawnParticle(targetEl, text = '+10 XP') {
+      if (!targetEl) return;
+      const rect = targetEl.getBoundingClientRect();
+      const particle = document.createElement('div');
+      particle.className = 'floating-xp-particle';
+      particle.textContent = text;
+      particle.style.left = `${rect.left + rect.width / 2}px`;
+      particle.style.top = `${rect.top - 10}px`;
+      document.body.appendChild(particle);
+      setTimeout(() => particle.remove(), 900);
+    },
+
+    // FLIP (First, Last, Invert, Play) Real-Time Movement Animation
+    animateFLIP(container, itemSelector, renderCallback) {
+      if (!container || typeof renderCallback !== 'function') {
+        if (typeof renderCallback === 'function') renderCallback();
+        return;
+      }
+
+      // 1. FIRST: Capture bounding boxes before re-ordering
+      const firstPositions = new Map();
+      container.querySelectorAll(itemSelector).forEach(el => {
+        const id = el.dataset.id || el.getAttribute('data-id') || el.getAttribute('data-title') || el.innerText;
+        if (id) {
+          firstPositions.set(id, el.getBoundingClientRect());
+        }
+      });
+
+      // 2. Perform DOM update / re-render
+      renderCallback();
+
+      // 3. LAST, INVERT, PLAY: Animate items from old position to new position
+      requestAnimationFrame(() => {
+        container.querySelectorAll(itemSelector).forEach(el => {
+          const id = el.dataset.id || el.getAttribute('data-id') || el.getAttribute('data-title') || el.innerText;
+          if (!id || !firstPositions.has(id)) return;
+
+          const firstRect = firstPositions.get(id);
+          const lastRect = el.getBoundingClientRect();
+
+          const deltaX = firstRect.left - lastRect.left;
+          const deltaY = firstRect.top - lastRect.top;
+
+          if (deltaX !== 0 || deltaY !== 0) {
+            el.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+            el.style.transition = 'none';
+
+            requestAnimationFrame(() => {
+              el.style.transition = 'transform 0.65s cubic-bezier(0.2, 1, 0.3, 1), background 0.65s ease';
+              el.style.transform = '';
+              el.classList.add('row-rank-flash');
+              setTimeout(() => el.classList.remove('row-rank-flash'), 700);
+            });
+          }
+        });
+      });
     },
   };
 

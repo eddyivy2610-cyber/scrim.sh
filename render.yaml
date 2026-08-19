@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: scrim-api
+    env: node
+    buildCommand: cd server && npm install && npm run build && npm run db:seed
+    startCommand: cd server && npm run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: HOST
+        value: 0.0.0.0
+      - key: JWT_SECRET
+        generateValue: true

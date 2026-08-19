@@ -28,61 +28,30 @@
       </a>
     </li>`).join('');
 
-  /* ── load stored user or fallback ── */
-  let currentUser = {
-    name: 'Alex Johnson',
-    username: 'alexj',
-    avatarUrl: 'https://api.dicebear.com/8.x/avataaars/svg?seed=AlexJ&backgroundColor=6C63FF',
-    totalXp: 350
-  };
-
-  try {
-    const raw = sessionStorage.getItem('scrim_user') || localStorage.getItem('scrim_user');
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      currentUser = Object.assign({}, currentUser, parsed);
-    }
-  } catch (e) {}
-
-  // Ensure username is strictly a handle (never an email)
-  if (currentUser.username) {
-    currentUser.username = currentUser.username.replace(/^@/, '');
-    if (currentUser.username.includes('@')) {
-      currentUser.username = currentUser.username.split('@')[0];
-    }
+  /* ── load stored user auth state ── */
+  const token = localStorage.getItem('scrim_token') || sessionStorage.getItem('scrim_token') || '';
+  const rawUser = localStorage.getItem('scrim_user') || sessionStorage.getItem('scrim_user');
+  
+  let currentUser = null;
+  if (token && rawUser) {
+    try {
+      currentUser = JSON.parse(rawUser);
+      if (currentUser.username) {
+        currentUser.username = currentUser.username.replace(/^@/, '');
+        if (currentUser.username.includes('@')) {
+          currentUser.username = currentUser.username.split('@')[0];
+        }
+      }
+    } catch(e) {}
   }
 
-  /* ── full navbar HTML ── */
-  const HTML = `
-  <header class="navbar" id="main-navbar">
+  const isLoggedIn = Boolean(currentUser && currentUser.username);
 
-    <!-- Left: Brand Logo -->
-    <a href="${ROOT}index.html" class="nav-logo" aria-label="scrim.sh home">
-      <span class="logo-dev">scrim</span><span class="logo-board">.sh</span>
-    </a>
-
-    <!-- Center: Main Navigation Links -->
-    <button class="nav-toggle-btn" id="nav-toggle-btn" type="button" aria-label="Toggle Navigation Menu">
-      <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="3" y1="6" x2="21" y2="6"/>
-        <line x1="3" y1="12" x2="21" y2="12"/>
-        <line x1="3" y1="18" x2="21" y2="18"/>
-      </svg>
-    </button>
-
-    <nav class="nav-links" id="nav-links-wrap" aria-label="Main navigation">
-      <ul role="list" id="nav-links-list">
-        ${linksHTML}
-        <div class="nav-indicator" id="nav-indicator"></div>
-      </ul>
-    </nav>
-
-    <!-- Right: Notification Bell + User Account Avatar -->
-    <div class="nav-right">
-
+  /* ── Desktop Right & Mobile Drawer Content ── */
+  const desktopRightHTML = isLoggedIn ? `
       <!-- 1. Notification Bell -->
       <div class="nav-dropdown-wrap" id="notif-wrap">
-        <button class="nav-bell" id="nav-bell-btn" type="button" aria-label="View notifications" aria-expanded="false">
+        <button class="nav-bell" id="nav-bell-btn" type="button" aria-label="View notifications">
           <svg viewBox="0 0 24 24">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
@@ -93,19 +62,20 @@
         <div class="nav-dropdown notif-dropdown" id="notif-dropdown" role="menu">
           <div class="notif-dropdown-header">
             <span class="notif-header-title">Notifications</span>
-            <button type="button" class="notif-mark-read" id="notif-clear-btn" style="display: none;">Mark all read</button>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button type="button" class="notif-mark-read" id="notif-clear-btn" style="display: none;">Mark all read</button>
+              <button type="button" class="notif-mobile-close" id="notif-close-btn" aria-label="Close notifications">✕</button>
+            </div>
           </div>
-          <div class="notif-list" id="notif-list">
-            <!-- Dynamically populated or empty state -->
-          </div>
+          <div class="notif-list" id="notif-list"></div>
         </div>
       </div>
 
       <!-- 2. User Account Avatar Dropdown -->
       <div class="nav-dropdown-wrap" id="user-wrap">
-        <button class="nav-user" id="nav-user-btn" type="button" aria-haspopup="true" aria-expanded="false">
+        <button class="nav-user" id="nav-user-btn" type="button" aria-label="Account and Navigation Menu">
           <div class="nav-avatar">
-            <img src="${currentUser.avatarUrl}" id="nav-avatar-img" alt="${currentUser.username}" />
+            <img src="${currentUser.avatarUrl || 'https://api.dicebear.com/8.x/avataaars/svg?seed=' + currentUser.username}" id="nav-avatar-img" alt="${currentUser.username}" />
           </div>
           <div class="nav-user-info">
             <span class="nav-user-name" id="nav-user-name">@${currentUser.username}</span>
@@ -137,16 +107,108 @@
             <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
             Leaderboard
           </a>
+          <a href="${ROOT}pages/settings.html" class="nav-dropdown-item">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Settings
+          </a>
           <div class="nav-dropdown-divider"></div>
-          <a href="${ROOT}pages/login.html" class="nav-dropdown-item danger" id="dd-logout">
+          <button type="button" class="nav-dropdown-item text-danger" id="nav-logout-btn">
             <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
             Log Out
-          </a>
+          </button>
         </div>
       </div>
+  ` : `
+      <a href="${ROOT}pages/login.html" class="nav-btn-login">Log In</a>
+      <a href="${ROOT}pages/signup.html" class="nav-btn-get-started">Get Started</a>
+  `;
 
+  const drawerUserCardHTML = isLoggedIn ? `
+    <div class="drawer-user-card">
+      <div class="nav-avatar">
+        <img src="${currentUser.avatarUrl || 'https://api.dicebear.com/8.x/avataaars/svg?seed=' + currentUser.username}" alt="${currentUser.username}" />
+      </div>
+      <div class="drawer-user-info">
+        <span class="drawer-username">@${currentUser.username}</span>
+        <span class="drawer-xp">⚡ ${currentUser.totalXp || 0} XP Earned</span>
+      </div>
     </div>
-  </header>`;
+  ` : `
+    <div class="drawer-user-card">
+      <div class="drawer-user-info">
+        <span class="drawer-username">Welcome Developer</span>
+        <span class="drawer-xp" style="color: var(--muted);">Join scrim.sh to compete & build</span>
+      </div>
+    </div>
+  `;
+
+  const drawerActionsHTML = isLoggedIn ? `
+      <a href="${ROOT}pages/upload.html" class="drawer-action-btn primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Upload Project
+      </a>
+      <a href="${ROOT}pages/settings.html" class="drawer-action-btn secondary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Account Settings
+      </a>
+      <button type="button" class="drawer-logout-btn" id="drawer-logout-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Log Out
+      </button>
+  ` : `
+      <a href="${ROOT}pages/signup.html" class="drawer-action-btn primary">
+        Get Started
+      </a>
+      <a href="${ROOT}pages/login.html" class="drawer-action-btn secondary">
+        Log In
+      </a>
+  `;
+
+  /* ── full navbar HTML ── */
+  const HTML = `
+  <header class="navbar" id="main-navbar">
+
+    <!-- Left: Brand Logo -->
+    <a href="${ROOT}index.html" class="nav-logo" aria-label="scrim.sh home">
+      <span class="logo-dev">scrim</span><span class="logo-board">.sh</span>
+    </a>
+
+    <!-- Center: Main Navigation Links (Desktop) -->
+    <nav class="nav-links" id="nav-links-wrap" aria-label="Main navigation">
+      <ul role="list" id="nav-links-list">
+        ${linksHTML}
+        <div class="nav-indicator" id="nav-indicator"></div>
+      </ul>
+    </nav>
+
+    <!-- Right: Desktop Auth Buttons / User Avatar -->
+    <div class="nav-right">
+      ${desktopRightHTML}
+    </div>
+  </header>
+
+  <!-- ═══════════════ MOBILE SIDE DRAWER OVERLAY ═══════════════ -->
+  <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop"></div>
+  <aside class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Mobile Navigation">
+    <div class="drawer-header">
+      <div class="drawer-brand">
+        <span class="logo-dev">scrim</span><span class="logo-board">.sh</span>
+      </div>
+      <button type="button" class="drawer-close-btn" id="drawer-close-btn" aria-label="Close navigation drawer">✕</button>
+    </div>
+
+    ${drawerUserCardHTML}
+
+    <nav class="drawer-nav-list">
+      ${linksHTML}
+    </nav>
+
+    <div class="drawer-divider"></div>
+
+    <div class="drawer-actions">
+      ${drawerActionsHTML}
+    </div>
+  </aside>`;
 
   /* ── inject into mount point ── */
   const mount = document.getElementById('navbar-mount');
@@ -237,35 +299,77 @@
   const notifBadge = document.getElementById('notif-badge');
   const notifClearBtn = document.getElementById('notif-clear-btn');
 
-  const toggleBtn = document.getElementById('nav-toggle-btn');
-  const navWrap = document.getElementById('nav-links-wrap');
+  const drawer = document.getElementById('mobile-nav-drawer');
+  const backdrop = document.getElementById('mobile-drawer-backdrop');
+  const drawerClose = document.getElementById('drawer-close-btn');
+  const notifClose = document.getElementById('notif-close-btn');
 
-  if (toggleBtn && navWrap) {
-    toggleBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      navWrap.classList.toggle('mobile-open');
-    });
+  function openMobileDrawer() {
+    if (drawer) drawer.classList.add('open');
+    if (backdrop) backdrop.classList.add('open');
+    document.body.style.overflow = 'hidden';
   }
 
-  // Toggle user dropdown
-  if (userBtn && userDropdown) {
+  function closeMobileDrawer() {
+    if (drawer) drawer.classList.remove('open');
+    if (backdrop) backdrop.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  const drawerLogoutBtn = document.getElementById('drawer-logout-btn');
+  const navLogoutBtn = document.getElementById('nav-logout-btn');
+
+  function performLogout() {
+    if (window.ScrimAPI) {
+      window.ScrimAPI.logout();
+    } else {
+      localStorage.removeItem('scrim_token');
+      localStorage.removeItem('scrim_user');
+      window.location.href = `${ROOT}index.html`;
+    }
+  }
+
+  if (drawerLogoutBtn) drawerLogoutBtn.addEventListener('click', performLogout);
+  if (navLogoutBtn) navLogoutBtn.addEventListener('click', performLogout);
+
+  if (backdrop) backdrop.addEventListener('click', closeMobileDrawer);
+  if (drawerClose) drawerClose.addEventListener('click', closeMobileDrawer);
+
+  // Toggle user dropdown (on mobile, triggers Mobile Overlay Side Drawer without any extra button!)
+  if (userBtn) {
     userBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (notifDropdown) notifDropdown.classList.remove('open');
-      userDropdown.classList.toggle('open');
-      if (chevron) chevron.classList.toggle('rotated');
+      if (window.innerWidth <= 768) {
+        openMobileDrawer();
+      } else if (userDropdown) {
+        if (notifDropdown) notifDropdown.classList.remove('open');
+        userDropdown.classList.toggle('open');
+        if (chevron) chevron.classList.toggle('rotated');
+      }
     });
   }
 
-  // Toggle notification dropdown
-  if (bellBtn && notifDropdown) {
+  // Toggle notification dropdown on desktop / navigate to notifications page on mobile!
+  if (bellBtn) {
     bellBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (userDropdown) {
-        userDropdown.classList.remove('open');
-        if (chevron) chevron.classList.remove('rotated');
+      if (window.innerWidth <= 768) {
+        // Mobile users navigate directly to the dedicated Notifications page!
+        window.location.href = `${ROOT}pages/notifications.html`;
+      } else if (notifDropdown) {
+        if (userDropdown) {
+          userDropdown.classList.remove('open');
+          if (chevron) chevron.classList.remove('rotated');
+        }
+        notifDropdown.classList.toggle('open');
       }
-      notifDropdown.classList.toggle('open');
+    });
+  }
+
+  if (notifClose && notifDropdown) {
+    notifClose.addEventListener('click', () => {
+      notifDropdown.classList.remove('open');
+      if (backdrop) backdrop.classList.remove('open');
     });
   }
 

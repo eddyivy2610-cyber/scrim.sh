@@ -1338,8 +1338,9 @@
         restEntrants.forEach((entry, idx) => {
           const rank = idx + 4;
           const pts = ((entry.clicks || 0) + (entry.xp || 0)).toLocaleString();
+          const entryId = entry.id || entry.title;
           tableHtml += `
-            <tr>
+            <tr data-id="${escapeHtml(entryId)}">
               <td><span class="td-rank">#${rank}</span></td>
               <td>
                 <div class="td-student">
@@ -1365,7 +1366,13 @@
           `;
         });
 
-        tableBodyEl.innerHTML = tableHtml;
+        if (window.ScrimAPI && window.ScrimAPI.animateFLIP) {
+          window.ScrimAPI.animateFLIP(tableBodyEl, 'tr', () => {
+            tableBodyEl.innerHTML = tableHtml;
+          });
+        } else {
+          tableBodyEl.innerHTML = tableHtml;
+        }
       } else {
         tableWrapEl.style.display = 'none';
       }
@@ -1478,9 +1485,13 @@
       });
     }
 
-    // Initial Renders
+    // Initial Renders & 10s Real-Time Live Auto-Polling
     renderContestSidebar();
     renderLeaderboard();
+
+    setInterval(() => {
+      renderLeaderboard();
+    }, 10000);
   </script>
 
 </body>
