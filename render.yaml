@@ -2,6 +2,7 @@ services:
   - type: web
     name: scrim-api
     env: node
+    plan: free
     buildCommand: cd server && npm install && npm run build && npm run db:seed
     startCommand: cd server && npm run start
     healthCheckPath: /health
