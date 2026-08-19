@@ -105,11 +105,10 @@
       <div class="nav-dropdown-wrap" id="user-wrap">
         <button class="nav-user" id="nav-user-btn" type="button" aria-haspopup="true" aria-expanded="false">
           <div class="nav-avatar">
-            <img src="${currentUser.avatarUrl}" id="nav-avatar-img" alt="${currentUser.name}" />
+            <img src="${currentUser.avatarUrl}" id="nav-avatar-img" alt="${currentUser.username}" />
           </div>
           <div class="nav-user-info">
-            <span class="nav-user-name" id="nav-user-name">${currentUser.name}</span>
-            <span class="nav-user-role" id="nav-user-handle">@${currentUser.username}</span>
+            <span class="nav-user-name" id="nav-user-name">@${currentUser.username}</span>
           </div>
           <div class="nav-chevron" id="nav-chevron">
             <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
@@ -118,8 +117,7 @@
 
         <div class="nav-dropdown" id="user-dropdown" role="menu">
           <div class="nav-dropdown-header">
-            <div class="dd-user-name" id="dd-user-name">${currentUser.name}</div>
-            <div class="dd-user-handle" id="dd-user-handle">@${currentUser.username}</div>
+            <div class="dd-user-name" id="dd-user-name">@${currentUser.username}</div>
             <div class="dd-user-xp" id="dd-user-xp">⚡ ${currentUser.totalXp || 0} XP Earned</div>
           </div>
           <div class="nav-dropdown-divider"></div>
