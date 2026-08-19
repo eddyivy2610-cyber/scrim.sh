@@ -849,6 +849,44 @@ body {
     }
 }
 
+/* Mobile Touch Arrow Animation & Responsive Switch */
+.mobile-touch-icon {
+    display: none;
+    color: var(--primary);
+    animation: arrowBounce 1.8s infinite ease-in-out;
+}
+
+.mobile-indicator {
+    display: none;
+}
+
+@keyframes arrowBounce {
+    0%, 100% {
+        transform: translateY(0);
+        opacity: 0.95;
+    }
+    50% {
+        transform: translateY(6px);
+        opacity: 0.4;
+    }
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+    .desktop-indicator {
+        display: none !important;
+    }
+
+    .mobile-touch-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .mobile-indicator {
+        display: inline;
+    }
+}
+
 .hero-scroll-indicator span {
     font-family: 'Inter', sans-serif;
     font-size: 0.68rem;

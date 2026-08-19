@@ -43,6 +43,14 @@
   let backdropEl = null;
   let spotlightEl = null;
   let cardEl = null;
+  let highlightedEl = null;
+
+  function clearHighlight() {
+    if (highlightedEl) {
+      highlightedEl.classList.remove('tour-highlighted-el');
+      highlightedEl = null;
+    }
+  }
 
   function initTourElements() {
     if (document.getElementById('tour-backdrop')) return;
@@ -75,12 +83,17 @@
       return;
     }
 
+    clearHighlight();
+
     currentTourStep = index;
     const step = TOUR_STEPS[index];
     const target = document.getElementById(step.targetId);
 
-    // Spotlight geometry
+    // Spotlight geometry & crystal-clear elevation
     if (target) {
+      highlightedEl = target;
+      target.classList.add('tour-highlighted-el');
+
       const rect = target.getBoundingClientRect();
       const pad = 6;
       spotlightEl.style.display = 'block';
@@ -182,6 +195,7 @@
   }
 
   function endTour() {
+    clearHighlight();
     if (backdropEl) backdropEl.classList.remove('active');
     if (cardEl) cardEl.classList.remove('active');
     if (spotlightEl) spotlightEl.style.display = 'none';
