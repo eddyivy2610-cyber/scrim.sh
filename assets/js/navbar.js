@@ -62,8 +62,11 @@
     </a>
 
     <!-- Center: Main Navigation Links -->
-    <nav class="nav-links" aria-label="Main navigation">
-      <ul role="list">${linksHTML}</ul>
+    <nav class="nav-links" id="nav-links-wrap" aria-label="Main navigation">
+      <ul role="list" id="nav-links-list">
+        ${linksHTML}
+        <div class="nav-indicator" id="nav-indicator"></div>
+      </ul>
     </nav>
 
     <!-- Right: Notification Bell + User Account Avatar -->
@@ -188,6 +191,53 @@
     document.querySelectorAll('.nav-links a').forEach(l => l.classList.remove('active'));
     activeLink.classList.add('active');
   }
+
+  /* ── Dynamic Sliding Indicator Controller ── */
+  const navList = document.getElementById('nav-links-list');
+  const indicator = document.getElementById('nav-indicator');
+  const navLinks = document.querySelectorAll('.nav-links a');
+
+  function positionIndicator(target) {
+    if (!target || !indicator || !navList) return;
+    const listRect = navList.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+
+    if (targetRect.width === 0) return;
+
+    const left = targetRect.left - listRect.left + (targetRect.width - 26) / 2;
+    const width = 26;
+
+    indicator.style.transform = `translateX(${left}px)`;
+    indicator.style.width = `${width}px`;
+    indicator.style.opacity = '1';
+  }
+
+  // Initial positioning after layout calculation
+  if (activeLink) {
+    setTimeout(() => positionIndicator(activeLink), 40);
+    window.addEventListener('load', () => positionIndicator(activeLink));
+  }
+
+  // Glide across links on mouse enter
+  navLinks.forEach(link => {
+    link.addEventListener('mouseenter', () => {
+      positionIndicator(link);
+    });
+  });
+
+  // Snap back to active link when leaving navigation bar
+  if (navList) {
+    navList.addEventListener('mouseleave', () => {
+      const currentActive = document.querySelector('.nav-links a.active') || activeLink;
+      if (currentActive) positionIndicator(currentActive);
+    });
+  }
+
+  // Recalculate on window resize
+  window.addEventListener('resize', () => {
+    const currentActive = document.querySelector('.nav-links a.active') || activeLink;
+    if (currentActive) positionIndicator(currentActive);
+  });
 
   /* ── Dropdowns Interaction Controllers ── */
   const userBtn = document.getElementById('nav-user-btn');

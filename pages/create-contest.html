@@ -940,7 +940,17 @@
       calcScore();
     }
 
-    function launchContest() {
+    async function launchContest() {
+      const title = document.getElementById('contest-name').value;
+      const slug = document.getElementById('contest-slug').value;
+      
+      if (window.ScrimAPI) {
+        try {
+          await window.ScrimAPI.createContest({ title, slug });
+        } catch (err) {
+          console.error("Failed to create contest", err);
+        }
+      }
       document.getElementById('launch-modal').classList.add('open');
     }
 

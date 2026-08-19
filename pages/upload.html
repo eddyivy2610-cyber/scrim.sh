@@ -503,18 +503,50 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
         xp: isDraft ? 0 : (isContest ? 300 : 0),
         clicks: isDraft ? 0 : 1,
         desc: pitch,
+        description: pitch,
         live: liveUrl,
+        liveUrl: liveUrl,
         github: githubUrl,
+        githubUrl: githubUrl,
         tags: activeTags.length ? activeTags : ['JavaScript', 'HTML5'],
+        techTags: activeTags.length ? activeTags : ['JavaScript', 'HTML5'],
+        isDraft: isDraft,
         date: new Date().toISOString().split('T')[0]
       };
     }
 
-    function publishProject() {
+    async function publishProject() {
       const project = getProjectFormData(false);
+      const publishBtn = document.querySelector('.btn-publish-submit');
+      if (publishBtn) {
+        publishBtn.innerHTML = `<span class="spinner"></span> <span>Publishing...</span>`;
+        publishBtn.disabled = true;
+      }
+
+      if (window.ScrimAPI) {
+        try {
+          await window.ScrimAPI.createProject({
+            title: project.title,
+            description: project.desc,
+            category: project.category,
+            githubUrl: project.githubUrl,
+            liveUrl: project.liveUrl,
+            techTags: project.techTags,
+            isDraft: false
+          });
+        } catch (err) {
+          console.log('[Upload] API submission error, using local fallback:', err.message);
+        }
+      }
+
       const existing = JSON.parse(localStorage.getItem('scrim_projects') || '[]');
       existing.unshift(project);
       localStorage.setItem('scrim_projects', JSON.stringify(existing));
+
+      if (publishBtn) {
+        publishBtn.innerHTML = `<svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> <span>Publish Project</span>`;
+        publishBtn.disabled = false;
+      }
 
       document.getElementById('upload-modal').classList.add('open');
     }
@@ -524,7 +556,12 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
       const existing = JSON.parse(localStorage.getItem('scrim_projects') || '[]');
       existing.unshift(project);
       localStorage.setItem('scrim_projects', JSON.stringify(existing));
-
+      if (window.ScrimAPI) {
+        window.ScrimAPI.showToast('Draft saved successfully!', 'info');
+      } else {
+        alert('Draft saved!');
+      }
+      
       const btn = document.getElementById('btn-upload-draft');
       btn.textContent = 'Draft Saved ✓';
       btn.style.color = '#22C55E';
