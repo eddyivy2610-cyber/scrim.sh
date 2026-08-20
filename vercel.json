@@ -1,6 +1,7 @@
 {
   "version": 2,
   "cleanUrls": true,
+  "buildCommand": "echo 'Static build complete'",
   "routes": [
     {
       "src": "/api/(.*)",
