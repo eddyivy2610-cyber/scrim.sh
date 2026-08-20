@@ -231,7 +231,26 @@
   </main>
 
   <script>
+    function checkGuestGuard() {
+      const token = localStorage.getItem('scrim_token') || sessionStorage.getItem('scrim_token');
+      const user = localStorage.getItem('scrim_user') || sessionStorage.getItem('scrim_user');
+      if (!token || !user) {
+        if (window.ScrimAPI) {
+          window.ScrimAPI.showToast('Guests cannot access settings. Please log in first.', 'error');
+        } else {
+          alert('Guests cannot access settings. Please log in first.');
+        }
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 500);
+        return false;
+      }
+      return true;
+    }
+
     function loadProfileSettings() {
+      if (!checkGuestGuard()) return;
+
       let user = null;
       try {
         user = JSON.parse(localStorage.getItem('scrim_user') || 'null');
@@ -261,6 +280,7 @@
 
     function saveProfileSettings(e) {
       e.preventDefault();
+      if (!checkGuestGuard()) return;
       
       let user = {};
       try {

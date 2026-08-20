@@ -514,15 +514,25 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
       };
     }
 
-    async function publishProject() {
-      if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
-        if (window.showAuthModal) {
-          window.showAuthModal("You need to be signed in to upload and publish projects.");
+    function checkGuestGuard() {
+      const token = localStorage.getItem('scrim_token') || sessionStorage.getItem('scrim_token');
+      const user = localStorage.getItem('scrim_user') || sessionStorage.getItem('scrim_user');
+      if (!token || !user) {
+        if (window.ScrimAPI) {
+          window.ScrimAPI.showToast('Guests cannot upload projects. Please log in first.', 'error');
         } else {
-          location.href = 'login.html?returnUrl=' + encodeURIComponent(location.href);
+          alert('Guests cannot upload projects. Please log in first.');
         }
-        return;
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 500);
+        return false;
       }
+      return true;
+    }
+
+    async function publishProject() {
+      if (!checkGuestGuard()) return;
 
       const project = getProjectFormData(false);
       const publishBtn = document.querySelector('.btn-publish-submit');
@@ -560,12 +570,7 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
     }
 
     function saveDraft() {
-      if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
-        if (window.showAuthModal) {
-          window.showAuthModal("You need to be signed in to save drafts.");
-        }
-        return;
-      }
+      if (!checkGuestGuard()) return;
 
       const project = getProjectFormData(true);
       const existing = JSON.parse(localStorage.getItem('scrim_projects') || '[]');
@@ -581,8 +586,9 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
       btn.textContent = 'Draft Saved ✓';
       btn.style.color = '#22C55E';
       setTimeout(() => {
-        window.location.href = 'projects.html';
-      }, 800);
+        btn.textContent = 'Save Draft';
+        btn.style.color = '';
+      }, 2000);
     }
 
     function populateContestSelect() {

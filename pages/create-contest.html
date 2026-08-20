@@ -1009,17 +1009,9 @@
         status: 'Live',
         xpReward: 300,
         createdAt: new Date().toISOString()
-      };
-
-      try {
-        const stored = JSON.parse(localStorage.getItem('scrim_contests') || '[]');
-        stored.unshift(newContest);
-        localStorage.setItem('scrim_contests', JSON.stringify(stored));
-      } catch(e) {}
-
       if (window.ScrimAPI) {
         try {
-          await window.ScrimAPI.createContest({ title: newContest.title, slug: newContest.slug, visibility: newContest.visibility });
+          await window.ScrimAPI.createContest({ title, slug });
         } catch (err) {
           console.error("Failed to create contest", err);
         }
@@ -1032,12 +1024,7 @@
     }
 
     function saveDraft() {
-      if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
-        if (window.showAuthModal) {
-          window.showAuthModal("You need to be signed in to save contest drafts.");
-        }
-        return;
-      }
+      if (!checkGuestGuard()) return;
       const btn = document.getElementById('btn-save-draft');
       btn.textContent = 'Draft Saved ✓';
       btn.style.color = '#22C55E';
@@ -1055,13 +1042,7 @@
     // Initialize scoring on load & check guest status
     document.addEventListener('DOMContentLoaded', () => {
       calcScore();
-      if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
-        setTimeout(() => {
-          if (window.showAuthModal) {
-            window.showAuthModal("You need to be signed in to create and host contest rounds.");
-          }
-        }, 350);
-      }
+      checkGuestGuard();
     });
   </script>
 
