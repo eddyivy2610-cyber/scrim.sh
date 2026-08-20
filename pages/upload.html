@@ -507,7 +507,6 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
         live: liveUrl,
         liveUrl: liveUrl,
         github: githubUrl,
-        githubUrl: githubUrl,
         tags: activeTags.length ? activeTags : ['JavaScript', 'HTML5'],
         techTags: activeTags.length ? activeTags : ['JavaScript', 'HTML5'],
         isDraft: isDraft,
@@ -516,6 +515,15 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
     }
 
     async function publishProject() {
+      if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
+        if (window.showAuthModal) {
+          window.showAuthModal("You need to be signed in to upload and publish projects.");
+        } else {
+          location.href = 'login.html?returnUrl=' + encodeURIComponent(location.href);
+        }
+        return;
+      }
+
       const project = getProjectFormData(false);
       const publishBtn = document.querySelector('.btn-publish-submit');
       if (publishBtn) {
@@ -552,6 +560,13 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
     }
 
     function saveDraft() {
+      if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
+        if (window.showAuthModal) {
+          window.showAuthModal("You need to be signed in to save drafts.");
+        }
+        return;
+      }
+
       const project = getProjectFormData(true);
       const existing = JSON.parse(localStorage.getItem('scrim_projects') || '[]');
       existing.unshift(project);
@@ -585,9 +600,17 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
       select.innerHTML = html;
     }
 
-    document.addEventListener('DOMContentLoaded', populateContestSelect);
+    document.addEventListener('DOMContentLoaded', () => {
+      populateContestSelect();
+      if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
+        setTimeout(() => {
+          if (window.showAuthModal) {
+            window.showAuthModal("You need to be signed in to upload projects and enter contests.");
+          }
+        }, 350);
+      }
+    });
   </script>
 
 </body>
-
 </html>

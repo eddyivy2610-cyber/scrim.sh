@@ -30,6 +30,7 @@ export const contests = pgTable('contests', {
   slug: varchar('slug', { length: 150 }).notNull().unique(),
   category: varchar('category', { length: 50 }).notNull(), // 'webdev', 'uiux', 'js', 'api'
   description: text('description'),
+  visibility: varchar('visibility', { length: 20 }).default('public').notNull(), // 'public', 'private'
   status: varchar('status', { length: 20 }).default('upcoming').notNull(), // 'upcoming', 'live', 'ended'
   xpReward: integer('xp_reward').default(300).notNull(),
   startsAt: timestamp('starts_at').notNull(),

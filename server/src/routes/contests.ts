@@ -82,10 +82,11 @@ export async function contestRoutes(fastify: FastifyInstance) {
     const userId = request.user?.id;
     if (!userId) return reply.status(401).send({ error: 'Unauthorized' });
 
-    const { title, category, description, xpReward, startsAt, endsAt } = request.body as {
+    const { title, category, description, visibility, xpReward, startsAt, endsAt } = request.body as {
       title?: string;
       category?: string;
       description?: string;
+      visibility?: string;
       xpReward?: number;
       startsAt?: string;
       endsAt?: string;
@@ -108,6 +109,7 @@ export async function contestRoutes(fastify: FastifyInstance) {
         slug,
         category: category.trim(),
         description: description?.trim() || null,
+        visibility: visibility === 'private' ? 'private' : 'public',
         status: 'live',
         xpReward: xpReward || 300,
         startsAt: new Date(startsAt),

@@ -208,7 +208,30 @@
     <div class="drawer-actions">
       ${drawerActionsHTML}
     </div>
-  </aside>`;
+  </aside>
+
+  <!-- ═══════════════ REUSABLE AUTH REQUIRED MODAL ═══════════════ -->
+  <div class="auth-modal-backdrop" id="auth-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="auth-modal-card" id="auth-modal-card">
+      <button class="auth-modal-close" id="auth-modal-close" type="button" aria-label="Close dialog">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="auth-modal-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h3 class="auth-modal-title" id="auth-modal-title">Sign In Required</h3>
+      <p class="auth-modal-desc" id="auth-modal-desc">You need to be signed in to see more details.</p>
+      <div class="auth-modal-actions">
+        <a href="${ROOT}pages/login.html" class="auth-modal-btn primary" id="auth-modal-login-btn">
+          <span>Log In</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+        <a href="${ROOT}pages/signup.html" class="auth-modal-btn secondary" id="auth-modal-signup-btn">
+          <span>Create Free Account</span>
+        </a>
+      </div>
+    </div>
+  </div>`;
 
   /* ── inject into mount point ── */
   const mount = document.getElementById('navbar-mount');
@@ -494,16 +517,108 @@
         if (chevron) chevron.classList.remove('rotated');
       }
       if (notifDropdown) notifDropdown.classList.remove('open');
+      window.hideAuthModal();
     }
   });
 
+  /* ── Auth Required Modal Controller ── */
+  const authModalBackdrop = document.getElementById('auth-modal-backdrop');
+  const authModalClose = document.getElementById('auth-modal-close');
+  const authModalDesc = document.getElementById('auth-modal-desc');
+  const authModalLoginBtn = document.getElementById('auth-modal-login-btn');
+  const authModalSignupBtn = document.getElementById('auth-modal-signup-btn');
+
+  function showAuthModal(customMessage, returnUrl) {
+    if (!authModalBackdrop) return;
+    const msg = customMessage || "You need to be signed in to see more details.";
+    if (authModalDesc) authModalDesc.textContent = msg;
+
+    const targetUrl = returnUrl || window.location.href;
+    const loginHref = `${ROOT}pages/login.html?returnUrl=${encodeURIComponent(targetUrl)}`;
+    const signupHref = `${ROOT}pages/signup.html?returnUrl=${encodeURIComponent(targetUrl)}`;
+
+    if (authModalLoginBtn) authModalLoginBtn.href = loginHref;
+    if (authModalSignupBtn) authModalSignupBtn.href = signupHref;
+
+    authModalBackdrop.classList.add('open');
+    authModalBackdrop.setAttribute('aria-hidden', 'false');
+  }
+
+  function hideAuthModal() {
+    if (!authModalBackdrop) return;
+    authModalBackdrop.classList.remove('open');
+    authModalBackdrop.setAttribute('aria-hidden', 'true');
+  }
+
+  if (authModalClose) {
+    authModalClose.addEventListener('click', hideAuthModal);
+  }
+
+  if (authModalBackdrop) {
+    authModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === authModalBackdrop) hideAuthModal();
+    });
+  }
+
+  // Expose global methods
+  window.showAuthModal = showAuthModal;
+  window.hideAuthModal = hideAuthModal;
+  window.isUserLoggedIn = () => isLoggedIn;
+  window.getCurrentUser = () => currentUser;
+
+  /* ── Guest Navigation Interceptor for Restricted Items ── */
+  if (!isLoggedIn) {
+    // Intercept Collection link for guests
+    const collectionLinks = document.querySelectorAll('#nav-collection, a[href*="projects.html"]');
+    collectionLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        // If they're on another page, prompt modal
+        const onProjectsPage = location.pathname.toLowerCase().includes('projects.html');
+        if (!onProjectsPage) {
+          e.preventDefault();
+          showAuthModal("You need to be signed in to access developer collections, daily streaks, and unlocked badges.");
+        }
+      });
+    });
+
+    // Intercept Upload link in mobile drawer
+    const uploadLinks = document.querySelectorAll('a[href*="upload.html"], a[href*="create-contest.html"]');
+    uploadLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        const isUploadPage = location.pathname.toLowerCase().includes('upload.html') || location.pathname.toLowerCase().includes('create-contest.html');
+        if (!isUploadPage) {
+          e.preventDefault();
+          const isCreate = link.href.includes('create-contest');
+          showAuthModal(isCreate 
+            ? "You need to be signed in to create and host contest rounds." 
+            : "You need to be signed in to upload projects and enter scrims."
+          );
+        }
+      });
+    });
+  }
+
   /* ── Sign out handler ── */
-  const logoutBtn = document.getElementById('dd-logout');
+  const logoutBtn = document.getElementById('dd-logout') || document.getElementById('nav-logout-btn') || document.getElementById('drawer-logout-btn');
   if (logoutBtn) {
     logoutBtn.addEventListener('click', (e) => {
       e.preventDefault();
       sessionStorage.removeItem('scrim_user');
       localStorage.removeItem('scrim_user');
+      sessionStorage.removeItem('scrim_token');
+      localStorage.removeItem('scrim_token');
+      location.href = ROOT + 'pages/login.html';
+    });
+  }
+
+  const drawerLogoutBtn = document.getElementById('drawer-logout-btn');
+  if (drawerLogoutBtn && drawerLogoutBtn !== logoutBtn) {
+    drawerLogoutBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      sessionStorage.removeItem('scrim_user');
+      localStorage.removeItem('scrim_user');
+      sessionStorage.removeItem('scrim_token');
+      localStorage.removeItem('scrim_token');
       location.href = ROOT + 'pages/login.html';
     });
   }

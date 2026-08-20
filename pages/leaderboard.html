@@ -1442,17 +1442,25 @@
         const isActive = contest.title.toLowerCase() === activeContestKey.toLowerCase();
         const status = contest.status || 'Live';
         const statusClass = status.toLowerCase() === 'live' ? 'status-live' : (status.toLowerCase() === 'ended' ? 'status-ended' : 'status-upcoming');
+        const visibility = contest.visibility || 'public';
+        const isPrivate = visibility === 'private';
+        const visTag = isPrivate
+          ? `<span class="contest-vis-tag private"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Private</span>`
+          : `<span class="contest-vis-tag public">Public</span>`;
 
         html += `
           <li>
-            <a class="contest-item ${isActive ? 'active' : ''}" href="#" data-title="${escapeHtml(contest.title)}" role="listitem">
+            <a class="contest-item ${isActive ? 'active' : ''}" href="#" data-title="${escapeHtml(contest.title)}" data-visibility="${visibility}" role="listitem">
               <div class="contest-icon">
-                <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                ${isPrivate ? '<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' : '<svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>'}
               </div>
               <div class="contest-info">
                 <span class="contest-name">${escapeHtml(contest.title)}</span>
+                <div style="display:flex; align-items:center; gap:6px; margin-top:3px;">
+                  ${visTag}
+                  <span class="contest-status ${statusClass}">${escapeHtml(status)}</span>
+                </div>
               </div>
-              <span class="contest-status ${statusClass}">${escapeHtml(status)}</span>
             </a>
           </li>
         `;
@@ -1464,6 +1472,13 @@
       contestListEl.querySelectorAll('.contest-item').forEach(item => {
         item.addEventListener('click', (e) => {
           e.preventDefault();
+          const vis = item.getAttribute('data-visibility');
+          if (vis === 'private' && typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
+            if (window.showAuthModal) {
+              window.showAuthModal("You need to be signed in to access private scrims and leaderboards.");
+            }
+            return;
+          }
           contestListEl.querySelectorAll('.contest-item').forEach(i => i.classList.remove('active'));
           item.classList.add('active');
           activeContestKey = item.getAttribute('data-title');
@@ -1482,6 +1497,19 @@
     if (searchInput) {
       searchInput.addEventListener('input', function () {
         renderContestSidebar(this.value);
+      });
+    }
+
+    // Guest guard for empty state entry button
+    const emptyEntryBtn = document.querySelector('#lb-empty a');
+    if (emptyEntryBtn) {
+      emptyEntryBtn.addEventListener('click', (e) => {
+        if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
+          e.preventDefault();
+          if (window.showAuthModal) {
+            window.showAuthModal("You need to be signed in to submit your project and enter contests.");
+          }
+        }
       });
     }
 

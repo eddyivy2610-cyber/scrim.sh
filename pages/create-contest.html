@@ -150,6 +150,35 @@
           </div>
 
           <div class="form-group">
+            <label class="form-label">
+              <span>Contest Visibility</span>
+              <span class="helper">Control who can discover and enter this scrim</span>
+            </label>
+            <div class="visibility-selector" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+              <label class="visibility-option active" id="vis-opt-public" style="display: flex; align-items: flex-start; gap: 12px; padding: 14px; background: rgba(108, 99, 255, 0.12); border: 1px solid rgba(108, 99, 255, 0.45); border-radius: 12px; cursor: pointer; transition: all 0.2s ease;">
+                <input type="radio" name="contest-visibility" value="public" checked style="margin-top: 3px;" onchange="updateVisibilitySelection(this)" />
+                <div>
+                  <span style="font-weight: 700; color: #fff; font-size: 0.9rem; display: flex; align-items: center; gap: 6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    Public Scrim
+                  </span>
+                  <p style="font-size: 0.76rem; color: var(--muted); margin: 4px 0 0; line-height: 1.4;">Featured on public leaderboard. Open to all registered developers and viewable by guests.</p>
+                </div>
+              </label>
+              <label class="visibility-option" id="vis-opt-private" style="display: flex; align-items: flex-start; gap: 12px; padding: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; transition: all 0.2s ease;">
+                <input type="radio" name="contest-visibility" value="private" style="margin-top: 3px;" onchange="updateVisibilitySelection(this)" />
+                <div>
+                  <span style="font-weight: 700; color: #fff; font-size: 0.9rem; display: flex; align-items: center; gap: 6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    Private Scrim
+                  </span>
+                  <p style="font-size: 0.76rem; color: var(--muted); margin: 4px 0 0; line-height: 1.4;">Invite-only competition. Restricted from guest view; requires signed-in access to enter.</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
             <label class="form-label" for="contest-desc">
               <span>Full Description & Submission Guidelines</span>
             </label>
@@ -940,17 +969,43 @@
       calcScore();
     }
 
+    function updateVisibilitySelection(radio) {
+      document.querySelectorAll('.visibility-option').forEach(opt => {
+        opt.classList.remove('active');
+        opt.style.background = 'rgba(255, 255, 255, 0.04)';
+        opt.style.borderColor = 'var(--border)';
+      });
+      const parent = radio.closest('.visibility-option');
+      if (parent) {
+        parent.classList.add('active');
+        parent.style.background = radio.value === 'public' ? 'rgba(108, 99, 255, 0.12)' : 'rgba(245, 158, 11, 0.12)';
+        parent.style.borderColor = radio.value === 'public' ? 'rgba(108, 99, 255, 0.45)' : 'rgba(245, 158, 11, 0.45)';
+      }
+    }
+
     async function launchContest() {
+      // ── Auth Guard for Guest Users ──
+      if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
+        if (window.showAuthModal) {
+          window.showAuthModal("You need to be signed in to create and host contest rounds.");
+        } else {
+          location.href = 'login.html?returnUrl=' + encodeURIComponent(location.href);
+        }
+        return;
+      }
+
       const nameInput = document.getElementById('contest-name');
       const slugInput = document.getElementById('contest-slug');
       const title = nameInput ? nameInput.value.trim() : 'New Scrim Challenge';
       const slug = slugInput && slugInput.value.trim() ? slugInput.value.trim() : title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const visibility = document.querySelector('input[name="contest-visibility"]:checked')?.value || 'public';
       
       const newContest = {
         id: 'contest_' + Date.now(),
         title: title || 'Untitled Scrim',
         slug: slug || 'scrim-' + Date.now(),
         category: 'webdev',
+        visibility: visibility, // 'public' or 'private'
         status: 'Live',
         xpReward: 300,
         createdAt: new Date().toISOString()
@@ -964,7 +1019,7 @@
 
       if (window.ScrimAPI) {
         try {
-          await window.ScrimAPI.createContest({ title: newContest.title, slug: newContest.slug });
+          await window.ScrimAPI.createContest({ title: newContest.title, slug: newContest.slug, visibility: newContest.visibility });
         } catch (err) {
           console.error("Failed to create contest", err);
         }
@@ -977,6 +1032,12 @@
     }
 
     function saveDraft() {
+      if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
+        if (window.showAuthModal) {
+          window.showAuthModal("You need to be signed in to save contest drafts.");
+        }
+        return;
+      }
       const btn = document.getElementById('btn-save-draft');
       btn.textContent = 'Draft Saved ✓';
       btn.style.color = '#22C55E';
@@ -991,9 +1052,16 @@
       alert('Contest link copied to clipboard!');
     }
 
-    // Initialize scoring on load
+    // Initialize scoring on load & check guest status
     document.addEventListener('DOMContentLoaded', () => {
       calcScore();
+      if (typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn()) {
+        setTimeout(() => {
+          if (window.showAuthModal) {
+            window.showAuthModal("You need to be signed in to create and host contest rounds.");
+          }
+        }, 350);
+      }
     });
   </script>
 
