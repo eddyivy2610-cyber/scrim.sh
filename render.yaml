@@ -3,7 +3,7 @@ services:
     name: scrim-api
     env: node
     plan: free
-    buildCommand: cd server && npm install --include=dev && npm run build && npm run db:seed
+    buildCommand: cd server && npm ci --include=dev --no-audit --no-fund && npm run build
     startCommand: cd server && npm run start
     healthCheckPath: /health
     envVars:
@@ -13,5 +13,7 @@ services:
         value: 4000
       - key: HOST
         value: 0.0.0.0
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=384
       - key: JWT_SECRET
         generateValue: true
