@@ -2,87 +2,913 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>scrim.sh — Developer Contests & Project Arena</title>
-    <meta name="description" content="scrim.sh is an open arena for developer contests, hackathons, real-time rankings, and project showcases." />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
-        rel="stylesheet" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>scrim.sh — Code. Compete. Climb.</title>
+  <meta name="description"
+    content="scrim.sh is an open arena for developer contests, hackathons, real-time rankings, and project showcases. Code. Compete. Climb." />
 
-    <link rel="stylesheet" href="assets/css/style.css" />
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- Global Styles -->
+  <link rel="stylesheet" href="assets/css/style.css" />
+
+  <style>
+    /* ─── LANDING PAGE STYLES ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #08090F;
+      color: #F1F5F9;
+      font-family: 'Inter', -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ─── HERO ─── */
+    .lp-hero {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      overflow: hidden;
+    }
+
+    .lp-hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('assets/images/newhero.png');
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+      z-index: 0;
+    }
+
+    /* Subtle overlay: strong on left for readability, clear on right for the rocket */
+    .lp-hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to right, rgba(8,9,15,0.72) 0%, rgba(8,9,15,0.35) 42%, rgba(8,9,15,0.0) 65%),
+        linear-gradient(to bottom, rgba(8,9,15,0.15) 0%, transparent 30%, rgba(8,9,15,0.55) 100%);
+    }
+
+    .lp-hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+      /* text sits in upper-left — roughly 20vh from top, matching the reference */
+      padding: 20vh 48px 0;
+    }
+
+    .lp-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      background: rgba(108, 99, 255, 0.12);
+      border: 1px solid rgba(108, 99, 255, 0.3);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #A5B4FC;
+      letter-spacing: 0.5px;
+      margin-bottom: 28px;
+    }
+
+    .lp-hero-badge span {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #6C63FF;
+      box-shadow: 0 0 8px #6C63FF;
+      animation: pulseDot 2s ease infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .lp-hero-title {
+      font-size: clamp(2.4rem, 5.5vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -1.5px;
+      color: #fff;
+      /* keep text left — don't let it run into the rocket on the right */
+      max-width: 480px;
+      margin-bottom: 18px;
+    }
+
+    .lp-hero-title .accent {
+      color: #6C63FF;
+      text-shadow: 0 0 40px rgba(108, 99, 255, 0.6);
+    }
+
+    .lp-hero-sub {
+      font-size: 0.95rem;
+      color: #CBD5E1;
+      max-width: 360px;
+      line-height: 1.65;
+      margin-bottom: 32px;
+    }
+
+    .lp-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .lp-btn-primary {
+      padding: 13px 28px;
+      border-radius: 8px;
+      background: #6C63FF;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 0 24px rgba(108,99,255,0.45);
+      transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+    }
+
+    .lp-btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 36px rgba(108,99,255,0.65);
+      filter: brightness(1.1);
+    }
+
+    .lp-btn-ghost {
+      padding: 12px 26px;
+      border-radius: 8px;
+      background: transparent;
+      color: #F1F5F9;
+      border: 1px solid rgba(255,255,255,0.2);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s, border-color 0.2s, transform 0.2s;
+    }
+
+    .lp-btn-ghost:hover {
+      background: rgba(255,255,255,0.07);
+      border-color: rgba(255,255,255,0.35);
+      transform: translateY(-2px);
+    }
+
+    /* Scroll indicator */
+    .lp-scroll-hint {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.5;
+    }
+
+    .lp-scroll-hint span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #94A3B8;
+    }
+
+    .lp-scroll-mouse {
+      width: 20px;
+      height: 32px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      padding-top: 5px;
+    }
+
+    .lp-scroll-wheel {
+      width: 3px; height: 6px;
+      background: #fff;
+      border-radius: 99px;
+      animation: scrollWheel 1.6s ease infinite;
+    }
+
+    @keyframes scrollWheel {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(10px); opacity: 0; }
+    }
+
+    /* ─── SECTION UTILITIES ─── */
+    .lp-section {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 96px 48px;
+    }
+
+    .lp-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #6C63FF;
+      margin-bottom: 14px;
+    }
+
+    .lp-section-title {
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      font-weight: 800;
+      color: #F1F5F9;
+      letter-spacing: -0.8px;
+      line-height: 1.15;
+    }
+
+    .lp-section-title .accent {
+      color: #6C63FF;
+      text-shadow: 0 0 30px rgba(108,99,255,0.4);
+    }
+
+    /* ─── FEATURES SECTION ─── */
+    .lp-features-bg {
+      background: #08090F;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .lp-features-head {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+
+    .lp-features-underline {
+      display: inline-block;
+      width: 40px;
+      height: 3px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #6C63FF, #00D9C0);
+      margin-top: 14px;
+    }
+
+    .lp-features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .lp-feature-card {
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+      padding: 36px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      transition: border-color 0.25s, transform 0.25s, background 0.25s;
+    }
+
+    .lp-feature-card:hover {
+      border-color: rgba(108,99,255,0.35);
+      background: rgba(108,99,255,0.05);
+      transform: translateY(-4px);
+    }
+
+    .lp-feature-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 1px solid rgba(108,99,255,0.3);
+      background: rgba(108,99,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6C63FF;
+    }
+
+    .lp-feature-icon svg {
+      width: 26px;
+      height: 26px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .lp-feature-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #F1F5F9;
+    }
+
+    .lp-feature-desc {
+      font-size: 0.83rem;
+      color: #94A3B8;
+      line-height: 1.6;
+    }
+
+    .lp-feature-divider {
+      width: 32px;
+      height: 2px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #6C63FF, #00D9C0);
+      margin-top: 4px;
+    }
+
+    /* ─── ABOUT / SPLIT SECTION ─── */
+    .lp-about-bg {
+      background: linear-gradient(180deg, #08090F 0%, #0B0C16 100%);
+    }
+
+    .lp-about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .lp-about-img-wrap {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      border: 1px solid rgba(108,99,255,0.2);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.6), 0 0 40px rgba(108,99,255,0.1);
+    }
+
+    .lp-about-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .lp-about-glow {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(108,99,255,0.15), transparent);
+      pointer-events: none;
+    }
+
+    .lp-about-text {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .lp-about-desc {
+      font-size: 0.92rem;
+      color: #94A3B8;
+      line-height: 1.75;
+      max-width: 480px;
+    }
+
+    /* ─── STATS ROW ─── */
+    .lp-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .lp-stat {
+      background: rgba(255,255,255,0.02);
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lp-stat-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #6C63FF;
+      letter-spacing: -0.5px;
+    }
+
+    .lp-stat-label {
+      font-size: 0.72rem;
+      color: #64748B;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* ─── CTA BANNER ─── */
+    .lp-cta-bg {
+      background: #08090F;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .lp-cta-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 80px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 40px;
+      flex-wrap: wrap;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lp-cta-inner::before {
+      content: '';
+      position: absolute;
+      right: -100px;
+      top: -80px;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(108,99,255,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .lp-cta-text {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lp-cta-title {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 800;
+      color: #F1F5F9;
+      letter-spacing: -0.6px;
+    }
+
+    .lp-cta-sub {
+      font-size: 0.9rem;
+      color: #64748B;
+    }
+
+    /* ─── FOOTER ─── */
+    .lp-footer {
+      background: #06070D;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 60px 48px 32px;
+    }
+
+    .lp-footer-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 48px;
+    }
+
+    .lp-footer-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lp-footer-logo {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+
+    .lp-footer-logo .accent { color: #6C63FF; }
+
+    .lp-footer-tagline {
+      font-size: 0.8rem;
+      color: #475569;
+      line-height: 1.5;
+      max-width: 200px;
+    }
+
+    .lp-footer-col h4 {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #94A3B8;
+      margin-bottom: 16px;
+    }
+
+    .lp-footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lp-footer-col a {
+      font-size: 0.83rem;
+      color: #475569;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .lp-footer-col a:hover { color: #94A3B8; }
+
+    .lp-footer-social {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .lp-social-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748B;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .lp-social-btn:hover {
+      background: rgba(108,99,255,0.12);
+      border-color: rgba(108,99,255,0.4);
+      color: #6C63FF;
+    }
+
+    .lp-social-btn svg {
+      width: 15px; height: 15px;
+      fill: currentColor;
+    }
+
+    .lp-footer-bottom {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      text-align: center;
+      font-size: 0.78rem;
+      color: #334155;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 1024px) {
+      .lp-features-grid { grid-template-columns: 1fr 1fr; }
+      .lp-about-grid { grid-template-columns: 1fr; gap: 40px; }
+      .lp-footer-grid { grid-template-columns: 1fr 1fr 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .lp-hero-content { padding: 0 24px 80px; }
+      .lp-section { padding: 64px 24px; }
+      .lp-features-grid { grid-template-columns: 1fr; }
+      .lp-cta-inner { padding: 60px 24px; flex-direction: column; text-align: center; }
+      .lp-footer { padding: 48px 24px 24px; }
+      .lp-footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+    }
+
+    @media (max-width: 480px) {
+      .lp-stats-row { grid-template-columns: 1fr; }
+      .lp-footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 
 <body>
 
-    <!-- =========================================================
-       NAVBAR — injected by navbar.js
-  ========================================================= -->
-    <div id="navbar-mount"></div>
-    <script>window.NAV_ROOT = '';</script>
-    <script src="assets/js/api.js"></script>
-    <script src="assets/js/navbar.js"></script>
+  <!-- NAVBAR -->
+  <div id="navbar-mount"></div>
+  <script>window.NAV_ROOT = '';</script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/navbar.js"></script>
 
 
+  <!-- ═══════════════════════════════════════════════
+       HERO
+  ═══════════════════════════════════════════════ -->
+  <section class="lp-hero" id="hero">
+    <div class="lp-hero-bg"></div>
 
-    <!-- =========================================================
-       HERO LANDING SECTION — scrim.sh
-    ========================================================= -->
-    <main class="hero-landing">
-        <div class="hero-content">
-            <!-- Code Symbol Icon -->
-            <div class="hero-code-icon" aria-hidden="true">&lt;/&gt;</div>
+    <div class="lp-hero-content">
+      <div class="lp-hero-badge">
+        <span></span>
+        LIVE NOW
+      </div>
 
-            <!-- Giant Brand Title -->
-            <h1 class="hero-brand-title">
-                scrim<span>.sh</span>
-            </h1>
+      <h1 class="lp-hero-title">
+        Push Beyond<br />
+       <span class="accent">Limits...</span>
+      </h1>
 
-            <!-- Tagline -->
-            <p class="hero-tagline">CODE. COMPETE. CLIMB.</p>
+      <p class="lp-hero-sub">
+        Code. Compete. Climb. The open arena for developers
+        who want to build, battle, and level up.
+      </p>
 
-            <!-- Description -->
-            <p class="hero-desc">
-                The coding hub for learners and builders.<br />
-                Solve scrims, build projects and climb the leaderboard.
-            </p>
+      <div class="lp-hero-actions">
+        <a href="pages/signup.html" class="lp-btn-primary" id="hero-get-started">
+          Get Started
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" />
+          </svg>
+        </a>
+        <a href="pages/leaderboard.html" class="lp-btn-ghost" id="hero-explore">
+          Explore Scrims →
+        </a>
+      </div>
+    </div>
 
-            <!-- Action CTAs -->
-            <div class="hero-actions">
-                <a href="pages/leaderboard.html" class="hero-btn-primary" id="hero-start-coding">
-                    Start Coding
-                    <svg viewBox="0 0 24 24">
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                        <polyline points="12 5 19 12 12 19"></polyline>
-                    </svg>
-                </a>
-                <a href="pages/leaderboard.html" class="hero-btn-secondary" id="hero-explore-scrims">
-                    Explore Scrims
-                </a>
-            </div>
+    <div class="lp-scroll-hint" aria-hidden="true">
+      <div class="lp-scroll-mouse">
+        <div class="lp-scroll-wheel"></div>
+      </div>
+      <span>Scroll to explore</span>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════
+       FEATURES
+  ═══════════════════════════════════════════════ -->
+  <div class="lp-features-bg">
+    <div class="lp-section" id="features">
+      <div class="lp-features-head">
+        <p class="lp-label">Features</p>
+        <h2 class="lp-section-title">Everything you need to <span class="accent">succeed</span></h2>
+        <div class="lp-features-underline"></div>
+      </div>
+
+      <div class="lp-features-grid">
+
+        <!-- Card 1 -->
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 2L2 7l10 5 10-5-10-5z" />
+              <path d="M2 17l10 5 10-5" />
+              <path d="M2 12l10 5 10-5" />
+            </svg>
+          </div>
+          <h3 class="lp-feature-title">Live Scrims</h3>
+          <p class="lp-feature-desc">
+            Enter time-boxed developer contests with real judges, real rankings, and real XP on the line.
+          </p>
+          <div class="lp-feature-divider"></div>
         </div>
 
-        <!-- Animated Scroll Indicator (Mouse on Desktop, Bouncing Arrow on Mobile) -->
-        <a href="#explore" class="hero-scroll-indicator" aria-label="Scroll to explore">
-            <div class="mouse-icon desktop-indicator" aria-hidden="true">
-                <div class="mouse-wheel"></div>
-            </div>
-            <div class="mobile-touch-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="5" x2="12" y2="19"/>
-                    <polyline points="19 12 12 19 5 12"/>
-                </svg>
-            </div>
-            <span class="desktop-indicator">SCROLL TO EXPLORE</span>
-            <span class="mobile-indicator">SWIPE TO EXPLORE</span>
-        </a>
-    </main>
+        <!-- Card 2 -->
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+          </div>
+          <h3 class="lp-feature-title">Real-Time Rankings</h3>
+          <p class="lp-feature-desc">
+            Watch the leaderboard shift live. Every submission, every upvote, every win is tracked instantly.
+          </p>
+          <div class="lp-feature-divider"></div>
+        </div>
 
-    <script>
-        /* Navbar and interactions */
-    </script>
+        <!-- Card 3 -->
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon">
+            <svg viewBox="0 0 24 24">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+          </div>
+          <h3 class="lp-feature-title">XP &amp; Achievements</h3>
+          <p class="lp-feature-desc">
+            Earn XP for every project you submit. Unlock badges, build your streak, and grow your profile.
+          </p>
+          <div class="lp-feature-divider"></div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon">
+            <svg viewBox="0 0 24 24">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+          </div>
+          <h3 class="lp-feature-title">Project Showcase</h3>
+          <p class="lp-feature-desc">
+            Upload your builds to your personal portfolio. Link GitHub repos and live deploys for full visibility.
+          </p>
+          <div class="lp-feature-divider"></div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+          </div>
+          <h3 class="lp-feature-title">Builder Community</h3>
+          <p class="lp-feature-desc">
+            Connect with other developers. Upvote builds, discover talent, and compete with peers.
+          </p>
+          <div class="lp-feature-divider"></div>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+          </div>
+          <h3 class="lp-feature-title">Stay Ahead</h3>
+          <p class="lp-feature-desc">
+            AI-powered pre-flight checks, automated scoring rubrics, and insights to sharpen your edge.
+          </p>
+          <div class="lp-feature-divider"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════
+       ABOUT / SPLIT
+  ═══════════════════════════════════════════════ -->
+  <div class="lp-about-bg">
+    <div class="lp-section" id="about">
+      <div class="lp-about-grid">
+
+        <!-- Image -->
+        <div class="lp-about-img-wrap">
+          <img src="assets/img/hero_space_bg.jpg" alt="Developer arena visual" loading="lazy" />
+          <div class="lp-about-glow"></div>
+        </div>
+
+        <!-- Text -->
+        <div class="lp-about-text">
+          <p class="lp-label">About Us</p>
+          <h2 class="lp-section-title">
+            Pushing boundaries,<br />inspiring <span class="accent">futures.</span>
+          </h2>
+          <p class="lp-about-desc">
+            We're on a mission to help developers grow through structured competition. scrim.sh turns building into a
+            sport — with live contests, XP, community feedback, and a portfolio that proves your skills.
+            The arena is open. Come build what's next.
+          </p>
+
+          <!-- Stats -->
+          <div class="lp-stats-row">
+            <div class="lp-stat">
+              <span class="lp-stat-val">2.4k+</span>
+              <span class="lp-stat-label">Builders</span>
+            </div>
+            <div class="lp-stat">
+              <span class="lp-stat-val">380+</span>
+              <span class="lp-stat-label">Scrims Run</span>
+            </div>
+            <div class="lp-stat">
+              <span class="lp-stat-val">18k+</span>
+              <span class="lp-stat-label">XP Awarded</span>
+            </div>
+          </div>
+
+          <a href="pages/about.html" class="lp-btn-ghost" style="width:fit-content;" id="about-learn-more">
+            Learn More →
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════
+       CTA BANNER
+  ═══════════════════════════════════════════════ -->
+  <div class="lp-cta-bg">
+    <div class="lp-cta-inner">
+      <div class="lp-cta-text">
+        <h2 class="lp-cta-title">Ready to start your <span style="color:#6C63FF;">journey?</span></h2>
+        <p class="lp-cta-sub">Join thousands of developers building, competing, and levelling up.</p>
+      </div>
+      <a href="pages/signup.html" class="lp-btn-primary" id="cta-get-started">
+        Get Started Now
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M22 2L11 13" /><polygon points="22 2 15 22 11 13 2 9 22 2" />
+        </svg>
+      </a>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════════ -->
+  <footer class="lp-footer">
+    <div class="lp-footer-grid">
+
+      <!-- Brand -->
+      <div class="lp-footer-brand">
+        <a href="index.html" class="lp-footer-logo">scrim<span class="accent">.sh</span></a>
+        <p class="lp-footer-tagline">Push beyond your limit.<br />The arena is yours.</p>
+        <div class="lp-footer-social">
+          <!-- Twitter/X -->
+          <a href="#" class="lp-social-btn" aria-label="Twitter">
+            <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.259 5.628z"/></svg>
+          </a>
+          <!-- GitHub -->
+          <a href="#" class="lp-social-btn" aria-label="GitHub">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          </a>
+          <!-- Instagram -->
+          <a href="#" class="lp-social-btn" aria-label="Instagram">
+            <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+          <!-- Discord -->
+          <a href="#" class="lp-social-btn" aria-label="Discord" style="font-size:0.75rem; font-weight:700; font-family:'Inter',sans-serif; color:#64748B; text-decoration:none;">DC</a>
+        </div>
+      </div>
+
+      <!-- Product -->
+      <div class="lp-footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="pages/leaderboard.html">Scrims</a></li>
+          <li><a href="pages/upload.html">Submit Build</a></li>
+          <li><a href="pages/projects.html">Dashboard</a></li>
+          <li><a href="pages/create-contest.html">Host Contest</a></li>
+        </ul>
+      </div>
+
+      <!-- Company -->
+      <div class="lp-footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="pages/about.html">About Us</a></li>
+          <li><a href="pages/contact.html">Contact</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul>
+      </div>
+
+      <!-- Resources -->
+      <div class="lp-footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Community</a></li>
+          <li><a href="#">Status</a></li>
+        </ul>
+      </div>
+
+      <!-- Follow -->
+      <div class="lp-footer-col">
+        <h4>Follow Us</h4>
+        <ul>
+          <li><a href="#">Twitter / X</a></li>
+          <li><a href="#">GitHub</a></li>
+          <li><a href="#">Discord</a></li>
+          <li><a href="#">Instagram</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="lp-footer-bottom">
+      © 2026 scrim.sh — All rights reserved.
+    </div>
+  </footer>
+
+  <script>
+    window.scrollTo(0, 0);
+  </script>
 
 </body>
 

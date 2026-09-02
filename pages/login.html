@@ -468,6 +468,16 @@
           u.username.toLowerCase() === loginId || u.email.toLowerCase() === loginId
         );
 
+        if (!matchedUser) {
+          accountInput.classList.add('error');
+          errAcc.textContent = 'Invalid credentials. Account not found.';
+          errAcc.classList.add('visible');
+          accountInput.focus();
+          btn.innerHTML = `<span>Log In</span>`;
+          btn.disabled = false;
+          return;
+        }
+
         if (matchedUser && matchedUser.password !== pwd) {
           pwdInput.classList.add('error');
           errPwd.textContent = 'Incorrect password. Please try again.';
@@ -498,6 +508,8 @@
 
       sessionStorage.setItem('scrim_user', JSON.stringify(userSession));
       localStorage.setItem('scrim_user', JSON.stringify(userSession));
+      sessionStorage.setItem('scrim_token', 'local_token');
+      localStorage.setItem('scrim_token', 'local_token');
 
       btn.innerHTML = `<span>Entering Arena... 🚀</span>`;
 

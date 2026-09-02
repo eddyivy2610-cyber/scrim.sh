@@ -4,9 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Collection & Projects — scrim.sh</title>
-  <meta name="description"
-    content="View, manage and track your developer collection and contest builds on scrim.sh." />
+  <title>Dashboard - scrim.sh</title>
+  <meta name="description" content="View, manage and track your developer collection and contest builds on scrim.sh." />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -40,7 +39,7 @@
     <aside class="sidebar" id="projects-sidebar" aria-label="Projects navigation">
 
       <div class="sidebar-header">
-        <h1 class="sidebar-page-title">My Collection</h1>
+        <h1 class="sidebar-page-title">Collection</h1>
       </div>
 
       <div class="sb-divider"></div>
@@ -49,12 +48,12 @@
 
         <!-- COLLECTION FILTERS -->
         <div>
-          <p class="sb-section-label">Collections</p>
+          <p class="sb-section-label">Dashboard</p>
           <ul class="sb-nav-list" role="list">
 
             <li>
-              <a href="#" class="sb-nav-item active" id="filter-all" role="button"
-                aria-current="true" data-filter="all">
+              <a href="#" class="sb-nav-item active" id="filter-all" role="button" aria-current="true"
+                data-filter="all">
                 <span class="sb-nav-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
                     <rect x="3" y="3" width="7" height="7" rx="1.5" />
@@ -63,7 +62,7 @@
                     <rect x="14" y="14" width="7" height="7" rx="1.5" />
                   </svg>
                 </span>
-                <span class="sb-nav-label">All Projects</span>
+                <span class="sb-nav-label">All Builds</span>
                 <span class="sb-nav-badge" id="badge-all">0</span>
               </a>
             </li>
@@ -80,7 +79,7 @@
                     <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
                   </svg>
                 </span>
-                <span class="sb-nav-label">Contest Entries</span>
+                <span class="sb-nav-label">Entries</span>
                 <span class="sb-nav-badge" id="badge-contests">0</span>
               </a>
             </li>
@@ -89,11 +88,11 @@
               <a href="#" class="sb-nav-item" id="filter-personal" role="button" data-filter="personal">
                 <span class="sb-nav-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
-                    <polyline points="16 18 22 12 16 6"/>
-                    <polyline points="8 6 2 12 8 18"/>
+                    <polyline points="16 18 22 12 16 6" />
+                    <polyline points="8 6 2 12 8 18" />
                   </svg>
                 </span>
-                <span class="sb-nav-label">Personal Builds</span>
+                <span class="sb-nav-label">Saved</span>
                 <span class="sb-nav-badge" id="badge-personal">0</span>
               </a>
             </li>
@@ -207,7 +206,7 @@
               </svg>
             </div>
             <div>
-              <p class="xp-label">Total XP Earned</p>
+              <p class="xp-label">Collective XP</p>
               <p class="xp-value sb-xp-val">0 XP</p>
             </div>
           </div>
@@ -236,7 +235,9 @@
         <div class="hub-title-row">
           <h2 class="hub-title">
             <svg class="hub-title-icon" viewBox="0 0 24 24">
-              <path d="M18 20V10" /><path d="M12 20V4" /><path d="M6 20v-6" />
+              <path d="M18 20V10" />
+              <path d="M12 20V4" />
+              <path d="M6 20v-6" />
             </svg>
             Developer Activity & Insights
           </h2>
@@ -248,16 +249,17 @@
           <!-- 1. Streak -->
           <div class="metric-card">
             <div class="metric-top">
-              <span class="metric-label">Current Streak</span>
+              <span class="metric-label">Streak</span>
               <div class="metric-icon-box streak" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
-                  <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                  <path
+                    d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
                 </svg>
               </div>
             </div>
             <div class="metric-value-wrap">
               <span class="metric-value" id="stat-streak-val">0</span>
-              <span class="metric-unit">Day Streak</span>
+              <span class="metric-unit">Days</span>
             </div>
             <div class="streak-dots" title="Daily activity history">
               <div class="streak-dot"></div>
@@ -273,10 +275,10 @@
           <!-- 2. Total Projects -->
           <div class="metric-card">
             <div class="metric-top">
-              <span class="metric-label">Total Projects</span>
+              <span class="metric-label">Uploads</span>
               <div class="metric-icon-box projects" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
-                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
                 </svg>
               </div>
             </div>
@@ -292,7 +294,7 @@
           <!-- 3. Targets & Goals -->
           <div class="metric-card">
             <div class="metric-top">
-              <span class="metric-label">Weekly Target</span>
+              <span class="metric-label">Targets</span>
               <div class="metric-icon-box target" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
                   <circle cx="12" cy="12" r="10" />
@@ -303,7 +305,7 @@
             </div>
             <div class="metric-value-wrap">
               <span class="metric-value" id="stat-target-val">0 / 3</span>
-              <span class="metric-unit">Active Goals (0%)</span>
+              <span class="metric-unit">Goals (0%)</span>
             </div>
             <div class="target-progress-bar">
               <div class="target-progress-fill" id="stat-target-bar" style="width: 0%;"></div>
@@ -313,7 +315,7 @@
           <!-- 4. Awards & Badges -->
           <div class="metric-card">
             <div class="metric-top">
-              <span class="metric-label">Awards & Badges</span>
+              <span class="metric-label">Achievements</span>
               <div class="metric-icon-box awards" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
                   <circle cx="12" cy="8" r="7" />
@@ -326,7 +328,7 @@
               <span class="metric-unit">Unlocked</span>
             </div>
             <div class="mini-badges" id="stat-badges-container" style="color:var(--muted); font-size:0.75rem;">
-              <span>Enter contests to unlock badges</span>
+              <span>Explore Contests</span>
             </div>
           </div>
 
@@ -336,7 +338,10 @@
         <div class="frameworks-card" id="frameworks-card">
           <div class="frameworks-header">
             <span class="frameworks-title">
-              <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              <svg viewBox="0 0 24 24">
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+              </svg>
               Most Used Tech Stack & Frameworks
             </span>
             <span class="metric-label" id="frameworks-count">Across 0 Projects</span>
@@ -349,7 +354,8 @@
 
           <!-- Legend -->
           <div class="frameworks-legend" id="frameworks-legend">
-            <span style="font-size:0.75rem; color:var(--muted);">Upload projects with tech tags to view distribution.</span>
+            <span style="font-size:0.75rem; color:var(--muted);">Upload projects with tech tags to view
+              distribution.</span>
           </div>
         </div>
 
@@ -370,7 +376,8 @@
                 <circle cx="11" cy="11" r="8" />
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
-              <input type="text" id="project-search-input" placeholder="Search projects by name, tech..." autocomplete="off" />
+              <input type="text" id="project-search-input" placeholder="Search projects by name, tech..."
+                autocomplete="off" />
             </div>
             <span class="results-count" id="results-count">Showing 12 projects</span>
           </div>
@@ -384,23 +391,29 @@
                 <option value="newest">Latest Added</option>
                 <option value="title">Project Name</option>
               </select>
-              <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              <svg viewBox="0 0 24 24">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
             </div>
 
             <!-- View toggle -->
             <div class="view-toggle" role="group" aria-label="Layout view">
               <button class="view-btn active" id="btn-grid-view" title="Grid View" aria-label="Grid View">
                 <svg viewBox="0 0 24 24">
-                  <rect x="3" y="3" width="7" height="7" rx="1"/>
-                  <rect x="14" y="3" width="7" height="7" rx="1"/>
-                  <rect x="3" y="14" width="7" height="7" rx="1"/>
-                  <rect x="14" y="14" width="7" height="7" rx="1"/>
+                  <rect x="3" y="3" width="7" height="7" rx="1" />
+                  <rect x="14" y="3" width="7" height="7" rx="1" />
+                  <rect x="3" y="14" width="7" height="7" rx="1" />
+                  <rect x="14" y="14" width="7" height="7" rx="1" />
                 </svg>
               </button>
               <button class="view-btn" id="btn-list-view" title="List View" aria-label="List View">
                 <svg viewBox="0 0 24 24">
-                  <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
-                  <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+                  <line x1="8" y1="6" x2="21" y2="6" />
+                  <line x1="8" y1="12" x2="21" y2="12" />
+                  <line x1="8" y1="18" x2="21" y2="18" />
+                  <line x1="3" y1="6" x2="3.01" y2="6" />
+                  <line x1="3" y1="12" x2="3.01" y2="12" />
+                  <line x1="3" y1="18" x2="3.01" y2="18" />
                 </svg>
               </button>
             </div>
@@ -408,8 +421,8 @@
             <!-- Submit / New Project CTA -->
             <a href="upload.html" class="btn-submit-project" id="btn-new-project">
               <svg viewBox="0 0 24 24">
-                <line x1="12" y1="5" x2="12" y2="19"/>
-                <line x1="5" y1="12" x2="19" y2="12"/>
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
               New Project
             </a>
@@ -424,15 +437,23 @@
 
         <!-- Empty state fallback -->
         <div class="projects-empty" id="projects-empty">
-          <div class="empty-icon-wrap" style="width:64px; height:64px; border-radius:18px; background:rgba(108,99,255,0.1); border:1px solid rgba(108,99,255,0.25); display:flex; align-items:center; justify-content:center; color:var(--primary); margin-bottom:12px;">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <div class="empty-icon-wrap"
+            style="width:64px; height:64px; border-radius:18px; background:rgba(108,99,255,0.1); border:1px solid rgba(108,99,255,0.25); display:flex; align-items:center; justify-content:center; color:var(--primary); margin-bottom:12px;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+            </svg>
           </div>
-          <h3 style="font-size:1.15rem; font-weight:700; color:var(--text); margin-bottom:4px;">Your Collection is Empty</h3>
+          <h3 style="font-size:1.15rem; font-weight:700; color:var(--text); margin-bottom:4px;">Your Collection is Empty
+          </h3>
           <p style="font-size:0.85rem; color:var(--muted); max-width:380px; text-align:center; margin-bottom:16px;">
-            You haven't submitted any projects yet. Upload a build to enter live contest evaluation and start earning XP!
+            You haven't submitted any projects yet. Upload a build to enter live contest evaluation and start earning
+            XP!
           </p>
           <a href="upload.html" class="btn-submit-project" style="padding:10px 22px;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
             Upload First Project
           </a>
         </div>
@@ -455,168 +476,176 @@
         </div>
         <div class="modal-header-actions">
           <a href="#" target="_blank" rel="noopener" class="modal-btn modal-btn-github" id="modal-github-link">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+            </svg>
             View Code on GitHub
           </a>
           <a href="#" target="_blank" rel="noopener" class="modal-btn modal-btn-live" id="modal-live-link">
-              <div class="preview-modal-body">
-        <div class="preview-fallback" id="preview-canvas">
-          <div class="preview-fallback-icon">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-          </div>
-          <h4 class="preview-fallback-title" id="fallback-title">Live Preview Ready</h4>
-          <p class="preview-fallback-desc" id="fallback-desc">Click 'Open Live App' to test the full interactive deployment in a fullscreen browser session or inspect the repository code on GitHub.</p>
+            <div class="preview-modal-body">
+              <div class="preview-fallback" id="preview-canvas">
+                <div class="preview-fallback-icon">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                    <polyline points="2 17 12 22 22 17" />
+                    <polyline points="2 12 12 17 22 12" />
+                  </svg>
+                </div>
+                <h4 class="preview-fallback-title" id="fallback-title">Live Preview Ready</h4>
+                <p class="preview-fallback-desc" id="fallback-desc">Click 'Open Live App' to test the full interactive
+                  deployment in a fullscreen browser session or inspect the repository code on GitHub.</p>
+              </div>
+            </div>
         </div>
       </div>
-    </div>
-  </div>
 
 
-  <!-- ═══════════════════════════════════════════════════════
+      <!-- ═══════════════════════════════════════════════════════
        INTERACTIVE JAVASCRIPT
   ═══════════════════════════════════════════════════════ -->
-  <script src="../assets/js/api.js"></script>
-  <script src="../assets/js/navbar.js"></script>
-  <script>
-    /* ── State Management & Storage ── */
-    let currentCollectionFilter = 'all';
-    let currentCatFilter        = 'all';
-    let currentSearchQuery      = '';
-    let currentSortOrder        = 'xp-desc';
+      <script src="../assets/js/api.js"></script>
+      <script src="../assets/js/navbar.js"></script>
+      <script>
+        /* ── State Management & Storage ── */
+        let currentCollectionFilter = 'all';
+        let currentCatFilter = 'all';
+        let currentSearchQuery = '';
+        let currentSortOrder = 'xp-desc';
 
-    const cardsContainer        = document.getElementById('projects-grid');
-    const searchInput           = document.getElementById('project-search-input');
-    const resultsCountEl        = document.getElementById('results-count');
-    const emptyStateEl          = document.getElementById('projects-empty');
-    const sortSelect            = document.getElementById('sort-select');
-    const btnGridView           = document.getElementById('btn-grid-view');
-    const btnListView           = document.getElementById('btn-list-view');
+        const cardsContainer = document.getElementById('projects-grid');
+        const searchInput = document.getElementById('project-search-input');
+        const resultsCountEl = document.getElementById('results-count');
+        const emptyStateEl = document.getElementById('projects-empty');
+        const sortSelect = document.getElementById('sort-select');
+        const btnGridView = document.getElementById('btn-grid-view');
+        const btnListView = document.getElementById('btn-list-view');
 
-    function getStoredProjects() {
-      try {
-        return JSON.parse(localStorage.getItem('scrim_projects') || '[]');
-      } catch(e) {
-        return [];
-      }
-    }
+        function getStoredProjects() {
+          try {
+            return JSON.parse(localStorage.getItem('scrim_projects') || '[]');
+          } catch (e) {
+            return [];
+          }
+        }
 
-    function saveStoredProjects(projects) {
-      localStorage.setItem('scrim_projects', JSON.stringify(projects));
-    }
+        function saveStoredProjects(projects) {
+          localStorage.setItem('scrim_projects', JSON.stringify(projects));
+        }
 
-    /* ── Update Dynamic Sidebar Counters ── */
-    function updateSidebarStats(projects) {
-      const allCount      = projects.length;
-      const contestCount  = projects.filter(p => p.type === 'contest').length;
-      const personalCount = projects.filter(p => p.type === 'personal').length;
-      const draftCount    = projects.filter(p => p.type === 'draft').length;
-      const webdevCount   = projects.filter(p => p.category === 'webdev').length;
-      const uiuxCount     = projects.filter(p => p.category === 'uiux').length;
-      const jsCount       = projects.filter(p => p.category === 'js').length;
+        /* ── Update Dynamic Sidebar Counters ── */
+        function updateSidebarStats(projects) {
+          const allCount = projects.length;
+          const contestCount = projects.filter(p => p.type === 'contest').length;
+          const personalCount = projects.filter(p => p.type === 'personal').length;
+          const draftCount = projects.filter(p => p.type === 'draft').length;
+          const webdevCount = projects.filter(p => p.category === 'webdev').length;
+          const uiuxCount = projects.filter(p => p.category === 'uiux').length;
+          const jsCount = projects.filter(p => p.category === 'js').length;
 
-      const totalXp = projects.reduce((acc, p) => acc + (p.type === 'contest' ? (p.xp || 0) : 0), 0);
+          const totalXp = projects.reduce((acc, p) => acc + (p.type === 'contest' ? (p.xp || 0) : 0), 0);
 
-      const elAll = document.getElementById('badge-all');
-      const elContests = document.getElementById('badge-contests');
-      const elPersonal = document.getElementById('badge-personal');
-      const elDrafts = document.getElementById('badge-drafts');
-      const elWebdev = document.getElementById('badge-webdev');
-      const elUiux = document.getElementById('badge-uiux');
-      const elJs = document.getElementById('badge-js');
+          const elAll = document.getElementById('badge-all');
+          const elContests = document.getElementById('badge-contests');
+          const elPersonal = document.getElementById('badge-personal');
+          const elDrafts = document.getElementById('badge-drafts');
+          const elWebdev = document.getElementById('badge-webdev');
+          const elUiux = document.getElementById('badge-uiux');
+          const elJs = document.getElementById('badge-js');
 
-      if (elAll) elAll.textContent = allCount;
-      if (elContests) elContests.textContent = contestCount;
-      if (elPersonal) elPersonal.textContent = personalCount;
-      if (elDrafts) elDrafts.textContent = draftCount;
-      if (elWebdev) elWebdev.textContent = webdevCount;
-      if (elUiux) elUiux.textContent = uiuxCount;
-      if (elJs) elJs.textContent = jsCount;
+          if (elAll) elAll.textContent = allCount;
+          if (elContests) elContests.textContent = contestCount;
+          if (elPersonal) elPersonal.textContent = personalCount;
+          if (elDrafts) elDrafts.textContent = draftCount;
+          if (elWebdev) elWebdev.textContent = webdevCount;
+          if (elUiux) elUiux.textContent = uiuxCount;
+          if (elJs) elJs.textContent = jsCount;
 
-      const elTotalProj = document.getElementById('stat-total-projects');
-      if (elTotalProj) elTotalProj.textContent = allCount;
+          const elTotalProj = document.getElementById('stat-total-projects');
+          if (elTotalProj) elTotalProj.textContent = allCount;
 
-      const elProjectsSub = document.getElementById('stat-projects-sub');
-      if (elProjectsSub) {
-        elProjectsSub.innerHTML = `<span class="highlight">${contestCount} Contests</span> • ${personalCount} Builds • ${draftCount} Drafts`;
-      }
+          const elProjectsSub = document.getElementById('stat-projects-sub');
+          if (elProjectsSub) {
+            elProjectsSub.innerHTML = `<span class="highlight">${contestCount} Contests</span> • ${personalCount} Builds • ${draftCount} Drafts`;
+          }
 
-      // Update XP Card if present
-      const xpValEl = document.querySelector('.sb-xp-val');
-      if (xpValEl) xpValEl.textContent = `${totalXp} XP`;
+          // Update XP Card if present
+          const xpValEl = document.querySelector('.sb-xp-val');
+          if (xpValEl) xpValEl.textContent = `${totalXp} XP`;
 
-      // Dynamic Tech Stack breakdown
-      const fCountEl = document.getElementById('frameworks-count');
-      const trackEl = document.getElementById('stack-track');
-      const legendEl = document.getElementById('frameworks-legend');
+          // Dynamic Tech Stack breakdown
+          const fCountEl = document.getElementById('frameworks-count');
+          const trackEl = document.getElementById('stack-track');
+          const legendEl = document.getElementById('frameworks-legend');
 
-      if (fCountEl) fCountEl.textContent = `Across ${allCount} Projects`;
+          if (fCountEl) fCountEl.textContent = `Across ${allCount} Projects`;
 
-      if (trackEl && legendEl) {
-        if (allCount === 0) {
-          trackEl.innerHTML = '';
-          legendEl.innerHTML = '<span style="font-size:0.75rem; color:var(--muted);">Upload projects with tech tags to view distribution.</span>';
-        } else {
-          // Count tags
-          const tagCounts = {};
-          let totalTags = 0;
-          projects.forEach(p => {
-            (p.tags || []).forEach(t => {
-              tagCounts[t] = (tagCounts[t] || 0) + 1;
-              totalTags++;
-            });
-          });
+          if (trackEl && legendEl) {
+            if (allCount === 0) {
+              trackEl.innerHTML = '';
+              legendEl.innerHTML = '<span style="font-size:0.75rem; color:var(--muted);">Upload projects with tech tags to view distribution.</span>';
+            } else {
+              // Count tags
+              const tagCounts = {};
+              let totalTags = 0;
+              projects.forEach(p => {
+                (p.tags || []).forEach(t => {
+                  tagCounts[t] = (tagCounts[t] || 0) + 1;
+                  totalTags++;
+                });
+              });
 
-          const colors = ['#61DAFB', '#F7DF1E', '#38BDF8', '#A855F7', '#10B981', '#F59E0B'];
-          const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+              const colors = ['#61DAFB', '#F7DF1E', '#38BDF8', '#A855F7', '#10B981', '#F59E0B'];
+              const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
-          let trackHtml = '';
-          let legendHtml = '';
+              let trackHtml = '';
+              let legendHtml = '';
 
-          sortedTags.forEach(([tag, count], idx) => {
-            const pct = Math.round((count / (totalTags || 1)) * 100);
-            const color = colors[idx % colors.length];
-            trackHtml += `<div style="flex: ${count}; background: ${color}; height: 100%; border-radius: 2px;" title="${tag} (${pct}%)"></div>`;
-            legendHtml += `
+              sortedTags.forEach(([tag, count], idx) => {
+                const pct = Math.round((count / (totalTags || 1)) * 100);
+                const color = colors[idx % colors.length];
+                trackHtml += `<div style="flex: ${count}; background: ${color}; height: 100%; border-radius: 2px;" title="${tag} (${pct}%)"></div>`;
+                legendHtml += `
               <div class="legend-item">
                 <span class="legend-dot" style="background: ${color};"></span>
                 <span>${escapeHtml(tag)}</span>
                 <span class="pct">${pct}%</span>
               </div>
             `;
-          });
+              });
 
-          trackEl.innerHTML = trackHtml;
-          legendEl.innerHTML = legendHtml;
+              trackEl.innerHTML = trackHtml;
+              legendEl.innerHTML = legendHtml;
+            }
+          }
         }
-      }
-    }
 
-    /* ── Render Card HTML ── */
-    function createCardElement(project) {
-      const isContest = project.type === 'contest';
-      const isDraft = project.type === 'draft';
-      const xp = isContest ? (project.xp || 300) : 0;
-      const clicks = project.clicks || 0;
-      const contestLabel = project.contest || (isContest ? 'Contest Entry' : 'Independent Showcase');
+        /* ── Render Card HTML ── */
+        function createCardElement(project) {
+          const isContest = project.type === 'contest';
+          const isDraft = project.type === 'draft';
+          const xp = isContest ? (project.xp || 300) : 0;
+          const clicks = project.clicks || 0;
+          const contestLabel = project.contest || (isContest ? 'Contest Entry' : 'Independent Showcase');
 
-      const card = document.createElement('article');
-      card.className = 'project-card';
-      card.dataset.id = project.id;
-      card.dataset.type = project.type;
-      card.dataset.category = project.category;
-      card.dataset.xp = xp;
-      card.dataset.clicks = clicks;
-      card.dataset.date = project.date || '2026-08-19';
-      card.dataset.title = project.title;
-      card.dataset.github = project.github || 'https://github.com';
-      card.dataset.live = project.live || '';
-      card.dataset.contest = contestLabel;
+          const card = document.createElement('article');
+          card.className = 'project-card';
+          card.dataset.id = project.id;
+          card.dataset.type = project.type;
+          card.dataset.category = project.category;
+          card.dataset.xp = xp;
+          card.dataset.clicks = clicks;
+          card.dataset.date = project.date || '2026-08-19';
+          card.dataset.title = project.title;
+          card.dataset.github = project.github || 'https://github.com';
+          card.dataset.live = project.live || '';
+          card.dataset.contest = contestLabel;
 
-      const tagsHtml = (project.tags || ['Web'])
-        .map(tag => `<span class="tech-tag">${tag}</span>`)
-        .join('');
+          const tagsHtml = (project.tags || ['Web'])
+            .map(tag => `<span class="tech-tag">${tag}</span>`)
+            .join('');
 
-      card.innerHTML = `
+          card.innerHTML = `
         <div class="card-thumbnail">
           <div class="card-thumbnail-pattern">
             <svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
@@ -656,200 +685,200 @@
         </div>
       `;
 
-      return card;
-    }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    /* ── Filter & Render Function ── */
-    function filterAndSortProjects() {
-      const storedProjects = getStoredProjects();
-      updateSidebarStats(storedProjects);
-
-      cardsContainer.innerHTML = '';
-
-      let visibleProjects = storedProjects.filter(project => {
-        const matchesCollection = (currentCollectionFilter === 'all') || (project.type === currentCollectionFilter);
-        const matchesCategory = (currentCatFilter === 'all') || (project.category === currentCatFilter);
-
-        const title = (project.title || '').toLowerCase();
-        const desc = (project.desc || '').toLowerCase();
-        const tags = (project.tags || []).join(' ').toLowerCase();
-
-        const matchesSearch = !currentSearchQuery || 
-                              title.includes(currentSearchQuery) || 
-                              desc.includes(currentSearchQuery) || 
-                              tags.includes(currentSearchQuery);
-
-        return matchesCollection && matchesCategory && matchesSearch;
-      });
-
-      // Sort
-      visibleProjects.sort((a, b) => {
-        const xpA = a.type === 'contest' ? (a.xp || 0) : 0;
-        const xpB = b.type === 'contest' ? (b.xp || 0) : 0;
-        const scoreA = a.clicks || 0;
-        const scoreB = b.clicks || 0;
-        const dateA = new Date(a.date || '2026-01-01');
-        const dateB = new Date(b.date || '2026-01-01');
-        const titleA = (a.title || '').toLowerCase();
-        const titleB = (b.title || '').toLowerCase();
-
-        switch (currentSortOrder) {
-          case 'xp-desc': return xpB - xpA;
-          case 'score-desc': return scoreB - scoreA;
-          case 'newest': return dateB - dateA;
-          case 'title': return titleA.localeCompare(titleB);
-          default: return 0;
+          return card;
         }
-      });
 
-      const renderCards = () => {
-        cardsContainer.innerHTML = '';
-        visibleProjects.forEach(proj => {
-          const cardEl = createCardElement(proj);
-          cardsContainer.appendChild(cardEl);
+        function escapeHtml(str) {
+          if (!str) return '';
+          return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+        }
+
+        /* ── Filter & Render Function ── */
+        function filterAndSortProjects() {
+          const storedProjects = getStoredProjects();
+          updateSidebarStats(storedProjects);
+
+          cardsContainer.innerHTML = '';
+
+          let visibleProjects = storedProjects.filter(project => {
+            const matchesCollection = (currentCollectionFilter === 'all') || (project.type === currentCollectionFilter);
+            const matchesCategory = (currentCatFilter === 'all') || (project.category === currentCatFilter);
+
+            const title = (project.title || '').toLowerCase();
+            const desc = (project.desc || '').toLowerCase();
+            const tags = (project.tags || []).join(' ').toLowerCase();
+
+            const matchesSearch = !currentSearchQuery ||
+              title.includes(currentSearchQuery) ||
+              desc.includes(currentSearchQuery) ||
+              tags.includes(currentSearchQuery);
+
+            return matchesCollection && matchesCategory && matchesSearch;
+          });
+
+          // Sort
+          visibleProjects.sort((a, b) => {
+            const xpA = a.type === 'contest' ? (a.xp || 0) : 0;
+            const xpB = b.type === 'contest' ? (b.xp || 0) : 0;
+            const scoreA = a.clicks || 0;
+            const scoreB = b.clicks || 0;
+            const dateA = new Date(a.date || '2026-01-01');
+            const dateB = new Date(b.date || '2026-01-01');
+            const titleA = (a.title || '').toLowerCase();
+            const titleB = (b.title || '').toLowerCase();
+
+            switch (currentSortOrder) {
+              case 'xp-desc': return xpB - xpA;
+              case 'score-desc': return scoreB - scoreA;
+              case 'newest': return dateB - dateA;
+              case 'title': return titleA.localeCompare(titleB);
+              default: return 0;
+            }
+          });
+
+          const renderCards = () => {
+            cardsContainer.innerHTML = '';
+            visibleProjects.forEach(proj => {
+              const cardEl = createCardElement(proj);
+              cardsContainer.appendChild(cardEl);
+            });
+          };
+
+          if (window.ScrimAPI && window.ScrimAPI.animateFLIP) {
+            window.ScrimAPI.animateFLIP(cardsContainer, '.project-card', renderCards);
+          } else {
+            renderCards();
+          }
+
+          resultsCountEl.textContent = `Showing ${visibleProjects.length} of ${storedProjects.length} projects`;
+          emptyStateEl.classList.toggle('visible', visibleProjects.length === 0);
+        }
+
+        /* ── Live Search Event ── */
+        searchInput.addEventListener('input', e => {
+          currentSearchQuery = e.target.value.trim().toLowerCase();
+          filterAndSortProjects();
         });
-      };
 
-      if (window.ScrimAPI && window.ScrimAPI.animateFLIP) {
-        window.ScrimAPI.animateFLIP(cardsContainer, '.project-card', renderCards);
-      } else {
-        renderCards();
-      }
+        /* ── Sort Select Event ── */
+        sortSelect.addEventListener('change', e => {
+          currentSortOrder = e.target.value;
+          filterAndSortProjects();
+        });
 
-      resultsCountEl.textContent = `Showing ${visibleProjects.length} of ${storedProjects.length} projects`;
-      emptyStateEl.classList.toggle('visible', visibleProjects.length === 0);
-    }
+        /* ── View Toggle (Grid / List) ── */
+        btnGridView.addEventListener('click', () => {
+          btnGridView.classList.add('active');
+          btnListView.classList.remove('active');
+          cardsContainer.classList.remove('list-view');
+        });
 
-    /* ── Live Search Event ── */
-    searchInput.addEventListener('input', e => {
-      currentSearchQuery = e.target.value.trim().toLowerCase();
-      filterAndSortProjects();
-    });
+        btnListView.addEventListener('click', () => {
+          btnListView.classList.add('active');
+          btnGridView.classList.remove('active');
+          cardsContainer.classList.add('list-view');
+        });
 
-    /* ── Sort Select Event ── */
-    sortSelect.addEventListener('change', e => {
-      currentSortOrder = e.target.value;
-      filterAndSortProjects();
-    });
+        /* ── Sidebar filter tab handlers ── */
+        const filterItems = document.querySelectorAll('.sb-nav-item[data-filter]');
+        const catItems = document.querySelectorAll('.sb-nav-item[data-category]');
 
-    /* ── View Toggle (Grid / List) ── */
-    btnGridView.addEventListener('click', () => {
-      btnGridView.classList.add('active');
-      btnListView.classList.remove('active');
-      cardsContainer.classList.remove('list-view');
-    });
-
-    btnListView.addEventListener('click', () => {
-      btnListView.classList.add('active');
-      btnGridView.classList.remove('active');
-      cardsContainer.classList.add('list-view');
-    });
-
-    /* ── Sidebar filter tab handlers ── */
-    const filterItems = document.querySelectorAll('.sb-nav-item[data-filter]');
-    const catItems    = document.querySelectorAll('.sb-nav-item[data-category]');
-
-    function activateItem(list, clicked) {
-      list.forEach(el => { el.classList.remove('active'); el.removeAttribute('aria-current'); });
-      clicked.classList.add('active');
-      clicked.setAttribute('aria-current', 'true');
-    }
-
-    filterItems.forEach(item => {
-      item.addEventListener('click', e => {
-        e.preventDefault();
-        activateItem(filterItems, item);
-        currentCollectionFilter = item.dataset.filter || 'all';
-        filterAndSortProjects();
-      });
-    });
-
-    catItems.forEach(item => {
-      item.addEventListener('click', e => {
-        e.preventDefault();
-        activateItem(catItems, item);
-        currentCatFilter = item.dataset.category || 'all';
-        filterAndSortProjects();
-      });
-    });
-
-    /* ── Live In-App Preview Modal Functions ── */
-    function openPreviewModal(btn) {
-      const card = btn.closest('.project-card');
-      if (!card) return;
-
-      const title = card.dataset.title || 'Project Preview';
-      const github = card.dataset.github || 'https://github.com';
-      const live = card.dataset.live || 'https://scrim.sh';
-      const contest = card.dataset.contest || 'Independent Showcase';
-
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-github-link').href = github;
-      document.getElementById('modal-live-link').href = live || github;
-      
-      const badge = document.getElementById('modal-contest-badge');
-      badge.textContent = contest;
-      badge.classList.toggle('independent', contest.toLowerCase().includes('independent'));
-
-      document.getElementById('preview-modal').classList.add('open');
-    }
-
-    function closePreviewModal() {
-      document.getElementById('preview-modal').classList.remove('open');
-    }
-
-    /* ── Interactive Community Upvote & Real-Time Particle Animation ── */
-    async function upvoteProject(btn, delta = 1) {
-      const card = btn.closest('.project-card');
-      if (!card) return;
-
-      const projId = card.dataset.id;
-      let currentClicks = parseInt(card.dataset.clicks || '0', 10);
-      currentClicks += delta;
-      card.dataset.clicks = currentClicks;
-
-      const scoreEl = btn.querySelector('.score-val');
-      if (scoreEl && window.ScrimAPI) {
-        window.ScrimAPI.animateCount(scoreEl, currentClicks, 400);
-        window.ScrimAPI.spawnParticle(btn, '🔥 +1 Upvote');
-      } else if (scoreEl) {
-        scoreEl.textContent = currentClicks.toLocaleString();
-      }
-
-      if (window.ScrimAPI && projId && !projId.startsWith('proj_')) {
-        try {
-          await window.ScrimAPI.upvoteProject(projId);
-        } catch (e) {
-          console.log('[Upvote] API notice:', e.message);
+        function activateItem(list, clicked) {
+          list.forEach(el => { el.classList.remove('active'); el.removeAttribute('aria-current'); });
+          clicked.classList.add('active');
+          clicked.setAttribute('aria-current', 'true');
         }
-      }
 
-      // Update in localStorage
-      const stored = getStoredProjects();
-      const target = stored.find(p => p.id === projId);
-      if (target) {
-        target.clicks = currentClicks;
-        saveStoredProjects(stored);
-      }
-    }
+        filterItems.forEach(item => {
+          item.addEventListener('click', e => {
+            e.preventDefault();
+            activateItem(filterItems, item);
+            currentCollectionFilter = item.dataset.filter || 'all';
+            filterAndSortProjects();
+          });
+        });
 
-    // Initial render & guest access enforcement
-    document.addEventListener('DOMContentLoaded', () => {
-      const isGuest = typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn();
-      if (isGuest) {
-        const grid = document.getElementById('projects-grid');
-        if (grid) {
-          grid.innerHTML = `
+        catItems.forEach(item => {
+          item.addEventListener('click', e => {
+            e.preventDefault();
+            activateItem(catItems, item);
+            currentCatFilter = item.dataset.category || 'all';
+            filterAndSortProjects();
+          });
+        });
+
+        /* ── Live In-App Preview Modal Functions ── */
+        function openPreviewModal(btn) {
+          const card = btn.closest('.project-card');
+          if (!card) return;
+
+          const title = card.dataset.title || 'Project Preview';
+          const github = card.dataset.github || 'https://github.com';
+          const live = card.dataset.live || 'https://scrim.sh';
+          const contest = card.dataset.contest || 'Independent Showcase';
+
+          document.getElementById('modal-title').textContent = title;
+          document.getElementById('modal-github-link').href = github;
+          document.getElementById('modal-live-link').href = live || github;
+
+          const badge = document.getElementById('modal-contest-badge');
+          badge.textContent = contest;
+          badge.classList.toggle('independent', contest.toLowerCase().includes('independent'));
+
+          document.getElementById('preview-modal').classList.add('open');
+        }
+
+        function closePreviewModal() {
+          document.getElementById('preview-modal').classList.remove('open');
+        }
+
+        /* ── Interactive Community Upvote & Real-Time Particle Animation ── */
+        async function upvoteProject(btn, delta = 1) {
+          const card = btn.closest('.project-card');
+          if (!card) return;
+
+          const projId = card.dataset.id;
+          let currentClicks = parseInt(card.dataset.clicks || '0', 10);
+          currentClicks += delta;
+          card.dataset.clicks = currentClicks;
+
+          const scoreEl = btn.querySelector('.score-val');
+          if (scoreEl && window.ScrimAPI) {
+            window.ScrimAPI.animateCount(scoreEl, currentClicks, 400);
+            window.ScrimAPI.spawnParticle(btn, '🔥 +1 Upvote');
+          } else if (scoreEl) {
+            scoreEl.textContent = currentClicks.toLocaleString();
+          }
+
+          if (window.ScrimAPI && projId && !projId.startsWith('proj_')) {
+            try {
+              await window.ScrimAPI.upvoteProject(projId);
+            } catch (e) {
+              console.log('[Upvote] API notice:', e.message);
+            }
+          }
+
+          // Update in localStorage
+          const stored = getStoredProjects();
+          const target = stored.find(p => p.id === projId);
+          if (target) {
+            target.clicks = currentClicks;
+            saveStoredProjects(stored);
+          }
+        }
+
+        // Initial render & guest access enforcement
+        document.addEventListener('DOMContentLoaded', () => {
+          const isGuest = typeof window.isUserLoggedIn === 'function' && !window.isUserLoggedIn();
+          if (isGuest) {
+            const grid = document.getElementById('projects-grid');
+            if (grid) {
+              grid.innerHTML = `
             <div class="guest-locked-container" style="grid-column: 1 / -1;">
               <div class="guest-locked-icon">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -868,17 +897,18 @@
               </div>
             </div>
           `;
-        }
-        setTimeout(() => {
-          if (window.showAuthModal) {
-            window.showAuthModal("You need to be signed in to see more details.");
+            }
+            setTimeout(() => {
+              if (window.showAuthModal) {
+                window.showAuthModal("You need to be signed in to see more details.");
+              }
+            }, 350);
+          } else {
+            filterAndSortProjects();
           }
-        }, 350);
-      } else {
-        filterAndSortProjects();
-      }
-    });
-  </script>
+        });
+      </script>
 
 </body>
+
 </html>

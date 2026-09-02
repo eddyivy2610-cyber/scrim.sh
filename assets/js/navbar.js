@@ -15,7 +15,7 @@
   const NAV_LINKS = [
     { id: 'nav-home', href: ROOT + 'index.html', label: 'Home' },
     { id: 'nav-scrims', href: ROOT + 'pages/leaderboard.html', label: 'Scrims' },
-    { id: 'nav-collection', href: ROOT + 'pages/projects.html', label: 'Collection' },
+    { id: 'nav-collection', href: ROOT + 'pages/projects.html', label: 'Dashboard' },
     { id: 'nav-about', href: ROOT + 'pages/about.html', label: 'About' },
     { id: 'nav-contact', href: ROOT + 'pages/contact.html', label: 'Contact' }
   ];
@@ -611,7 +611,6 @@
     });
   }
 
-  const drawerLogoutBtn = document.getElementById('drawer-logout-btn');
   if (drawerLogoutBtn && drawerLogoutBtn !== logoutBtn) {
     drawerLogoutBtn.addEventListener('click', (e) => {
       e.preventDefault();

@@ -4,8 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Upload Project — scrim.sh</title>
-  <meta name="description" content="Submit your project to active coding scrims or showcase your builds in your personal developer portfolio on scrim.sh." />
+  <title>Submit Build | scrim.sh</title>
+  <meta name="description"
+    content="Submit your project to active coding scrims or showcase your builds in your personal developer portfolio on scrim.sh." />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -37,16 +38,15 @@
     <!-- Top Action Header -->
     <header class="upload-header">
       <div class="upload-header-left">
-        <span class="upload-page-badge">Submission Studio • Developer Workspace</span>
         <h1 class="upload-title">
           <svg viewBox="0 0 24 24">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="17 8 12 3 7 8" />
             <line x1="12" y1="3" x2="12" y2="15" />
           </svg>
-          Upload & Submit Build
+          Submit Build
         </h1>
-        <p class="upload-sub">Submit your project to an active contest or add it to your showcase portfolio.</p>
+        <p class="upload-sub">Submit your build to an active contest or add it to your showcase portfolio.</p>
       </div>
 
       <div class="upload-header-actions">
@@ -55,28 +55,29 @@
         </button>
         <button type="button" class="btn-publish-project" id="btn-publish" onclick="publishProject()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <polyline points="20 6 9 17 4 12"/>
+            <polyline points="20 6 9 17 4 12" />
           </svg>
           Publish Submission
         </button>
       </div>
     </header>
 
-    <!-- Main Studio Grid -->
+    <!-- Main Studio — single centered column -->
     <main class="upload-layout">
 
-      <!-- Left Column: Project Submission Form -->
       <form class="upload-form" id="project-upload-form" onsubmit="event.preventDefault(); publishProject();">
 
         <!-- 1. General Project Identity -->
         <section class="upload-section-card">
           <div class="upload-card-header">
             <div class="upload-icon-badge">
-              <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              <svg viewBox="0 0 24 24">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+              </svg>
             </div>
             <div>
-              <h2 class="upload-card-title">1. Project Identity & Destination</h2>
-              <p class="upload-card-desc">Project name, target contest association, and track category.</p>
+              <h2 class="upload-card-title">1. Project Identity &amp; Destination</h2>
             </div>
           </div>
 
@@ -85,15 +86,8 @@
               <span>Project Title <span style="color:var(--primary)">*</span></span>
               <span class="helper">Publicly displayed name</span>
             </label>
-            <input
-              type="text"
-              id="project-name"
-              class="upload-input"
-              placeholder="e.g. scrim.sh Arena Hub"
-              value="scrim.sh Arena Hub"
-              required
-              oninput="syncProjectPreview()"
-            />
+            <input type="text" id="project-name" class="upload-input"
+              placeholder="e.g. scrim.sh Arena Hub" required />
           </div>
 
           <div class="upload-row">
@@ -101,11 +95,8 @@
               <label class="upload-label" for="contest-select">
                 <span>Submit To Scrim / Contest</span>
               </label>
-              <select id="contest-select" class="upload-select" onchange="syncProjectPreview()">
-                <option value="web-dev-sprint" selected>Web Dev Velocity Sprint #04 (Active)</option>
-                <option value="ui-ux-neon">UI/UX Neon Hackathon</option>
-                <option value="dbms-finals">DBMS Finals Challenge</option>
-                <option value="independent">⭐ Independent Showcase (Personal Build)</option>
+              <select id="contest-select" class="upload-select">
+                <option value="independent" selected>⭐ Independent Showcase</option>
               </select>
             </div>
 
@@ -113,12 +104,12 @@
               <label class="upload-label" for="project-category">
                 <span>Category Track</span>
               </label>
-              <select id="project-category" class="upload-select" onchange="syncProjectPreview()">
+              <select id="project-category" class="upload-select">
                 <option value="Web Dev" selected>Web Development</option>
                 <option value="UI/UX">UI/UX Design</option>
-                <option value="Full-Stack">Full-Stack & APIs</option>
-                <option value="AI / ML">AI & Machine Learning</option>
-                <option value="CLI & Tools">CLI & Developer Tooling</option>
+                <option value="Full-Stack">Full-Stack &amp; APIs</option>
+                <option value="AI / ML">AI &amp; Machine Learning</option>
+                <option value="CLI &amp; Tools">CLI &amp; Developer Tooling</option>
               </select>
             </div>
           </div>
@@ -128,15 +119,8 @@
               <span>Short Pitch / Tagline</span>
               <span class="helper">Max 140 chars</span>
             </label>
-            <input
-              type="text"
-              id="project-pitch"
-              class="upload-input"
-              maxlength="140"
-              placeholder="Interactive developer showcase with real-time contest rankings and portfolio hub."
-              value="Interactive developer showcase with real-time contest rankings and portfolio hub."
-              oninput="syncProjectPreview()"
-            />
+            <input type="text" id="project-pitch" class="upload-input" maxlength="140"
+              placeholder="What problem does your project solve in one sentence?" />
           </div>
         </section>
 
@@ -144,10 +128,13 @@
         <section class="upload-section-card">
           <div class="upload-card-header">
             <div class="upload-icon-badge">
-              <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <svg viewBox="0 0 24 24">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
             </div>
             <div>
-              <h2 class="upload-card-title">2. Deployment & Repository</h2>
+              <h2 class="upload-card-title">2. Deployment &amp; Repository</h2>
               <p class="upload-card-desc">Provide public access links so judges and peers can test your project.</p>
             </div>
           </div>
@@ -158,16 +145,14 @@
               <span class="helper">Vercel, Netlify, Railway, or custom domain</span>
             </label>
             <div class="input-with-icon">
-              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-              <input
-                type="url"
-                id="live-url"
-                class="upload-input"
-                placeholder="https://my-scrim-build.vercel.app"
-                value="https://scrim.sh"
-                required
-              />
-              <span class="input-status-pill success">🟢 200 OK</span>
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+              <input type="url" id="live-url" class="upload-input"
+                placeholder="https://my-scrim-build.vercel.app" required />
+              <span class="input-status-pill success">🟢 Ready</span>
             </div>
           </div>
 
@@ -177,15 +162,12 @@
                 <span>GitHub Repository URL <span style="color:var(--primary)">*</span></span>
               </label>
               <div class="input-with-icon">
-                <svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-                <input
-                  type="url"
-                  id="repo-url"
-                  class="upload-input"
-                  placeholder="https://github.com/alexj/scrim-arena"
-                  value="https://github.com/alexj/scrim-arena"
-                  required
-                />
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+                </svg>
+                <input type="url" id="repo-url" class="upload-input"
+                  placeholder="https://github.com/you/your-project" required />
               </div>
             </div>
 
@@ -193,13 +175,7 @@
               <label class="upload-label" for="repo-branch">
                 <span>Primary Branch</span>
               </label>
-              <input
-                type="text"
-                id="repo-branch"
-                class="upload-input"
-                value="main"
-                placeholder="main"
-              />
+              <input type="text" id="repo-branch" class="upload-input" value="main" placeholder="main" />
             </div>
           </div>
         </section>
@@ -208,7 +184,10 @@
         <section class="upload-section-card">
           <div class="upload-card-header">
             <div class="upload-icon-badge">
-              <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              <svg viewBox="0 0 24 24">
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+              </svg>
             </div>
             <div>
               <h2 class="upload-card-title">3. Technologies Used</h2>
@@ -222,15 +201,18 @@
               <span class="helper">Click to toggle</span>
             </label>
             <div class="tags-container" id="upload-tech-tags">
-              <span class="tech-tag-chip active" onclick="toggleUploadTag(this)">React</span>
-              <span class="tech-tag-chip active" onclick="toggleUploadTag(this)">TypeScript</span>
-              <span class="tech-tag-chip active" onclick="toggleUploadTag(this)">Tailwind CSS</span>
-              <span class="tech-tag-chip active" onclick="toggleUploadTag(this)">Next.js</span>
+              <span class="tech-tag-chip" onclick="toggleUploadTag(this)">React</span>
+              <span class="tech-tag-chip" onclick="toggleUploadTag(this)">TypeScript</span>
+              <span class="tech-tag-chip" onclick="toggleUploadTag(this)">Tailwind CSS</span>
+              <span class="tech-tag-chip" onclick="toggleUploadTag(this)">Next.js</span>
               <span class="tech-tag-chip" onclick="toggleUploadTag(this)">Node.js</span>
               <span class="tech-tag-chip" onclick="toggleUploadTag(this)">PostgreSQL</span>
               <span class="tech-tag-chip" onclick="toggleUploadTag(this)">Redis</span>
               <span class="tech-tag-chip" onclick="toggleUploadTag(this)">Python</span>
               <span class="tech-tag-chip" onclick="toggleUploadTag(this)">WebSockets</span>
+              <span class="tech-tag-chip" onclick="toggleUploadTag(this)">Vue.js</span>
+              <span class="tech-tag-chip" onclick="toggleUploadTag(this)">Svelte</span>
+              <span class="tech-tag-chip" onclick="toggleUploadTag(this)">MongoDB</span>
             </div>
           </div>
         </section>
@@ -239,18 +221,26 @@
         <section class="upload-section-card">
           <div class="upload-card-header">
             <div class="upload-icon-badge">
-              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <svg viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
             </div>
             <div>
-              <h2 class="upload-card-title">4. Cover Banner & Screenshots</h2>
-              <p class="upload-card-desc">Upload custom screenshot or select a cyber gradient preset.</p>
+              <h2 class="upload-card-title">4. Cover Banner &amp; Screenshots</h2>
+              <p class="upload-card-desc">Upload a custom screenshot or select a gradient preset.</p>
             </div>
           </div>
 
           <!-- Dropzone -->
           <div class="dropzone-area" onclick="simulateFileUpload()">
             <div class="dropzone-icon">
-              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <svg viewBox="0 0 24 24">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
             </div>
             <span class="dropzone-text" id="dropzone-label">Drop your project screenshot here, or browse files</span>
             <span class="dropzone-sub">PNG, JPG or WebP • Recommended ratio 16:9 (Max 5MB)</span>
@@ -259,33 +249,21 @@
           <!-- Gradient Theme Presets -->
           <div class="upload-group" style="margin-top:4px;">
             <label class="upload-label">
-              <span>Or choose a cyber theme preset:</span>
+              <span>Or choose a gradient preset:</span>
             </label>
             <div class="banner-presets-row">
-              <div
-                class="banner-preset-thumb active"
-                style="background: linear-gradient(135deg, rgba(108, 99, 255, 0.4), rgba(0, 217, 192, 0.3));"
-                onclick="setPresetTheme('purple-cyan', this)"
-                title="Purple & Cyan Nebula"
-              ></div>
-              <div
-                class="banner-preset-thumb"
-                style="background: linear-gradient(135deg, rgba(0, 217, 192, 0.4), rgba(59, 130, 246, 0.3));"
-                onclick="setPresetTheme('emerald-blue', this)"
-                title="Emerald Matrix"
-              ></div>
-              <div
-                class="banner-preset-thumb"
-                style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.4), rgba(236, 72, 153, 0.3));"
-                onclick="setPresetTheme('solar-flare', this)"
-                title="Solar Flare"
-              ></div>
-              <div
-                class="banner-preset-thumb"
-                style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.4), rgba(236, 72, 153, 0.3));"
-                onclick="setPresetTheme('cyber-pink', this)"
-                title="Cyberpunk Sunset"
-              ></div>
+              <div class="banner-preset-thumb active"
+                style="background: linear-gradient(135deg, rgba(108, 99, 255, 0.5), rgba(0, 217, 192, 0.35));"
+                onclick="setPresetTheme('purple-cyan', this)" title="Purple & Cyan Nebula"></div>
+              <div class="banner-preset-thumb"
+                style="background: linear-gradient(135deg, rgba(0, 217, 192, 0.5), rgba(59, 130, 246, 0.35));"
+                onclick="setPresetTheme('emerald-blue', this)" title="Emerald Matrix"></div>
+              <div class="banner-preset-thumb"
+                style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.5), rgba(236, 72, 153, 0.35));"
+                onclick="setPresetTheme('solar-flare', this)" title="Solar Flare"></div>
+              <div class="banner-preset-thumb"
+                style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.5), rgba(236, 72, 153, 0.35));"
+                onclick="setPresetTheme('cyber-pink', this)" title="Cyberpunk Sunset"></div>
             </div>
           </div>
         </section>
@@ -294,10 +272,16 @@
         <section class="upload-section-card">
           <div class="upload-card-header">
             <div class="upload-icon-badge">
-              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+              <svg viewBox="0 0 24 24">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+                <polyline points="10 9 9 9 8 9" />
+              </svg>
             </div>
             <div>
-              <h2 class="upload-card-title">5. Architecture & Case Study</h2>
+              <h2 class="upload-card-title">5. Architecture &amp; Case Study</h2>
               <p class="upload-card-desc">Explain key features, engineering decisions, and problem solving.</p>
             </div>
           </div>
@@ -307,26 +291,20 @@
               <span>Project Writeup / Overview</span>
               <span class="helper">Markdown supported</span>
             </label>
-            <textarea
-              id="project-case-study"
-              class="upload-textarea"
-              placeholder="Describe the solution architecture, frontend state management, backend APIs, and any unique innovations..."
-            >### Overview
-scrim.sh Arena Hub is an open developer competition and showcase arena.
-
-### Key Architecture Decisions
-- Modular component system with centralized token styles
-- Fast client-side active route detection & caching
-- Algorithmic scoring rubrics evaluating frontend and backend benchmarks</textarea>
+            <textarea id="project-case-study" class="upload-textarea"
+              placeholder="Describe your solution architecture, frontend state management, backend APIs, and any unique innovations..."></textarea>
           </div>
         </section>
 
-        <!-- 6. Automated Pre-Flight Inspection (Simulated Engine) -->
+        <!-- 6. Automated Pre-Flight Inspection -->
         <section class="upload-section-card">
           <div class="preflight-card">
             <div class="preflight-header">
               <span class="preflight-title">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
                 AI Pre-Flight Automated Validation
               </span>
               <span class="preflight-reward-pill">+200 XP Estimated Yield</span>
@@ -340,19 +318,17 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
                 </div>
                 <span style="font-family:'JetBrains Mono', monospace; font-size:0.7rem; color:#22C55E;">PASS</span>
               </div>
-
               <div class="preflight-item">
                 <div class="preflight-item-left">
                   <span class="preflight-dot"></span>
-                  <span>Public GitHub Repository & README.md Verified</span>
+                  <span>Public GitHub Repository &amp; README.md Verified</span>
                 </div>
                 <span style="font-family:'JetBrains Mono', monospace; font-size:0.7rem; color:#22C55E;">PASS</span>
               </div>
-
               <div class="preflight-item">
                 <div class="preflight-item-left">
                   <span class="preflight-dot"></span>
-                  <span>Secret & Environment Variable Leak Scan</span>
+                  <span>Secret &amp; Environment Variable Leak Scan</span>
                 </div>
                 <span style="font-family:'JetBrains Mono', monospace; font-size:0.7rem; color:#22C55E;">CLEAN</span>
               </div>
@@ -360,61 +336,20 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
           </div>
         </section>
 
+        <!-- Submit Actions -->
+        <div class="upload-form-actions">
+          <button type="button" class="btn-publish-project" onclick="publishProject()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            Publish Submission
+          </button>
+          <button type="button" class="btn-upload-draft" onclick="saveDraft()">
+            Save Draft
+          </button>
+        </div>
+
       </form>
-
-
-      <!-- Right Column: Live Card Preview -->
-      <aside class="upload-preview-col">
-        <div class="preview-top-label">
-          <span class="preview-label-text">Portfolio Card Live Preview</span>
-          <span style="font-family:'JetBrains Mono', monospace; font-size:0.68rem; color:#22C55E;">● Syncing</span>
-        </div>
-
-        <article class="live-mock-card">
-          <div class="live-card-thumb" id="mock-card-thumb">
-            <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            <span class="live-card-category" id="mock-category">Web Dev</span>
-          </div>
-
-          <div class="live-card-body">
-            <h3 class="live-card-title" id="mock-title">scrim.sh Arena Hub</h3>
-            <p class="live-card-desc" id="mock-desc">
-              Interactive developer showcase with real-time contest rankings and portfolio hub.
-            </p>
-
-            <div class="live-card-tags" id="mock-tags">
-              <span class="live-tag-chip">React</span>
-              <span class="live-tag-chip">TypeScript</span>
-              <span class="live-tag-chip">Tailwind CSS</span>
-              <span class="live-tag-chip">Next.js</span>
-            </div>
-          </div>
-
-          <div class="live-card-footer">
-            <div class="live-card-xp">
-              <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-              <span>+200 XP</span>
-            </div>
-
-            <div class="live-card-actions">
-              <div class="live-action-icon" title="Live Application Preview">
-                <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-              </div>
-              <div class="live-action-icon" title="GitHub Code Repository">
-                <svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Information Box -->
-        <div style="padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; display:flex; flex-direction:column; gap:6px;">
-          <span style="font-size:0.75rem; font-weight:700; color:var(--text);">Showcase & Contest Entry</span>
-          <p style="font-size:0.72rem; color:var(--muted); line-height:1.45;">
-            Published projects immediately appear in your Activity portfolio and enter the selected contest's live evaluation pipeline.
-          </p>
-        </div>
-      </aside>
 
     </main>
 
@@ -431,7 +366,6 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
       <p class="launch-modal-sub">
         Your build has been published to the arena and entered into the live leaderboard ranking.
       </p>
-
       <div class="launch-modal-actions">
         <a href="projects.html" class="launch-modal-btn primary">View in My Projects</a>
         <a href="leaderboard.html" class="launch-modal-btn secondary">View Contest Standings</a>
@@ -443,51 +377,39 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
   <!-- =========================================================
        PAGE JAVASCRIPT
   ========================================================= -->
+  <script src="../assets/js/api.js"></script>
   <script>
-    function syncProjectPreview() {
-      const name = document.getElementById('project-name').value || 'Untitled Build';
-      const cat  = document.getElementById('project-category').value;
-      const pitch = document.getElementById('project-pitch').value || 'No description provided yet.';
-
-      document.getElementById('mock-title').textContent = name;
-      document.getElementById('mock-category').textContent = cat;
-      document.getElementById('mock-desc').textContent = pitch;
-    }
-
     function toggleUploadTag(el) {
       el.classList.toggle('active');
-      const activeTags = Array.from(document.querySelectorAll('#upload-tech-tags .tech-tag-chip.active')).map(t => t.textContent.replace('✓', '').trim());
-      const container = document.getElementById('mock-tags');
-      container.innerHTML = activeTags.map(t => `<span class="live-tag-chip">${t}</span>`).join('');
     }
 
     function setPresetTheme(theme, el) {
       document.querySelectorAll('.banner-preset-thumb').forEach(t => t.classList.remove('active'));
       if (el) el.classList.add('active');
+    }
 
-      const thumb = document.getElementById('mock-card-thumb');
-      if (theme === 'purple-cyan') {
-        thumb.style.background = 'linear-gradient(135deg, rgba(108, 99, 255, 0.35), rgba(0, 217, 192, 0.2))';
-      } else if (theme === 'emerald-blue') {
-        thumb.style.background = 'linear-gradient(135deg, rgba(0, 217, 192, 0.35), rgba(59, 130, 246, 0.2))';
-      } else if (theme === 'solar-flare') {
-        thumb.style.background = 'linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(236, 72, 153, 0.2))';
-      } else if (theme === 'cyber-pink') {
-        thumb.style.background = 'linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(236, 72, 153, 0.2))';
+    function simulateFileUpload() {
+      const label = document.getElementById('dropzone-label');
+      if (label) {
+        label.textContent = 'Screenshot attached ✓';
       }
     }
 
     function getProjectFormData(isDraft = false) {
       const name = document.getElementById('project-name')?.value.trim() || 'Untitled Project';
-      const dest = document.getElementById('contest-destination')?.value;
-      const isContest = dest && dest !== 'none';
-      const contestSelect = document.getElementById('contest-destination');
-      const contestName = isContest ? (contestSelect?.options[contestSelect.selectedIndex]?.textContent || 'Contest Entry') : 'Independent Showcase';
+      const contestSelect = document.getElementById('contest-select');
+      const dest = contestSelect?.value;
+      const isContest = dest && dest !== 'independent' && dest !== 'none';
+      const contestName = isContest
+        ? (contestSelect?.options[contestSelect.selectedIndex]?.textContent || 'Contest Entry')
+        : 'Independent Showcase';
       const cat = document.getElementById('project-category')?.value || 'Web Development';
       const pitch = document.getElementById('project-pitch')?.value.trim() || 'No description provided.';
-      const liveUrl = document.getElementById('live-url')?.value.trim() || 'https://scrim.sh';
-      const githubUrl = document.getElementById('github-url')?.value.trim() || 'https://github.com';
-      const activeTags = Array.from(document.querySelectorAll('#upload-tech-tags .tech-tag-chip.active')).map(t => t.textContent.replace('✓', '').trim());
+      const liveUrl = document.getElementById('live-url')?.value.trim() || '';
+      const githubUrl = document.getElementById('repo-url')?.value.trim() || '';
+      const activeTags = Array.from(
+        document.querySelectorAll('#upload-tech-tags .tech-tag-chip.active')
+      ).map(t => t.textContent.trim());
 
       let catKey = 'webdev';
       if (cat.includes('UI') || cat.includes('Design')) catKey = 'uiux';
@@ -507,6 +429,7 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
         live: liveUrl,
         liveUrl: liveUrl,
         github: githubUrl,
+        githubUrl: githubUrl,
         tags: activeTags.length ? activeTags : ['JavaScript', 'HTML5'],
         techTags: activeTags.length ? activeTags : ['JavaScript', 'HTML5'],
         isDraft: isDraft,
@@ -518,14 +441,11 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
       const token = localStorage.getItem('scrim_token') || sessionStorage.getItem('scrim_token');
       const user = localStorage.getItem('scrim_user') || sessionStorage.getItem('scrim_user');
       if (!token || !user) {
-        if (window.ScrimAPI) {
-          window.ScrimAPI.showToast('Guests cannot upload projects. Please log in first.', 'error');
+        if (window.showAuthModal) {
+          window.showAuthModal('You need to be signed in to upload projects and enter contests.');
         } else {
-          alert('Guests cannot upload projects. Please log in first.');
+          alert('You need to be signed in to upload projects.');
         }
-        setTimeout(() => {
-          window.location.href = 'login.html';
-        }, 500);
         return false;
       }
       return true;
@@ -535,11 +455,8 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
       if (!checkGuestGuard()) return;
 
       const project = getProjectFormData(false);
-      const publishBtn = document.querySelector('.btn-publish-submit');
-      if (publishBtn) {
-        publishBtn.innerHTML = `<span class="spinner"></span> <span>Publishing...</span>`;
-        publishBtn.disabled = true;
-      }
+      const btns = document.querySelectorAll('#btn-publish, .btn-publish-project');
+      btns.forEach(b => { b.disabled = true; b.style.opacity = '0.7'; });
 
       if (window.ScrimAPI) {
         try {
@@ -561,11 +478,7 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
       existing.unshift(project);
       localStorage.setItem('scrim_projects', JSON.stringify(existing));
 
-      if (publishBtn) {
-        publishBtn.innerHTML = `<svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> <span>Publish Project</span>`;
-        publishBtn.disabled = false;
-      }
-
+      btns.forEach(b => { b.disabled = false; b.style.opacity = ''; });
       document.getElementById('upload-modal').classList.add('open');
     }
 
@@ -576,26 +489,27 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
       const existing = JSON.parse(localStorage.getItem('scrim_projects') || '[]');
       existing.unshift(project);
       localStorage.setItem('scrim_projects', JSON.stringify(existing));
+
       if (window.ScrimAPI) {
         window.ScrimAPI.showToast('Draft saved successfully!', 'info');
-      } else {
-        alert('Draft saved!');
       }
-      
+
       const btn = document.getElementById('btn-upload-draft');
-      btn.textContent = 'Draft Saved ✓';
-      btn.style.color = '#22C55E';
-      setTimeout(() => {
-        btn.textContent = 'Save Draft';
-        btn.style.color = '';
-      }, 2000);
+      if (btn) {
+        btn.textContent = 'Draft Saved ✓';
+        btn.style.color = '#22C55E';
+        setTimeout(() => {
+          btn.textContent = 'Save Draft';
+          btn.style.color = '';
+        }, 2000);
+      }
     }
 
     function populateContestSelect() {
-      const select = document.getElementById('contest-select') || document.getElementById('contest-destination');
+      const select = document.getElementById('contest-select');
       if (!select) return;
       const contests = JSON.parse(localStorage.getItem('scrim_contests') || '[]');
-      
+
       let html = '';
       if (contests.length > 0) {
         contests.forEach(c => {
@@ -619,4 +533,5 @@ scrim.sh Arena Hub is an open developer competition and showcase arena.
   </script>
 
 </body>
+
 </html>

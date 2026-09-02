@@ -113,9 +113,11 @@
       body {
         padding: 16px;
       }
+
       .signup-card {
         max-width: 100%;
       }
+
       .top-home-link {
         top: 16px;
         left: 16px;
@@ -358,7 +360,7 @@
           <div class="form-input-wrap">
             <input type="text" id="input-username" class="form-input" placeholder="e.g. alexj" autocomplete="username"
               oninput="handleUsernameInput(this)" />
-            <span class="username-status" id="username-avail">🟢 Available</span>
+            <span class="username-status" id="username-avail">Available</span>
           </div>
           <span class="input-error-msg" id="error-username">Username is required (min 3 chars)</span>
         </div>
@@ -369,9 +371,15 @@
         <div class="form-group">
           <label class="form-label" for="input-password">Create password</label>
           <div class="form-input-wrap">
-            <input type="password" id="input-password" class="form-input" placeholder="Min. 6 characters" autocomplete="new-password" />
-            <button type="button" class="toggle-pwd-btn" onclick="togglePasswordVisibility('input-password', this)" aria-label="Toggle password visibility" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--muted); cursor:pointer; display:flex; align-items:center; justify-content:center;">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <input type="password" id="input-password" class="form-input" placeholder="Min. 6 characters"
+              autocomplete="new-password" />
+            <button type="button" class="toggle-pwd-btn" onclick="togglePasswordVisibility('input-password', this)"
+              aria-label="Toggle password visibility"
+              style="position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--muted); cursor:pointer; display:flex; align-items:center; justify-content:center;">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
             </button>
           </div>
           <span class="input-error-msg" id="error-password">Password must be at least 6 characters</span>
@@ -389,7 +397,8 @@
 
       <!-- Footer Log In Link -->
       <p style="font-size:0.8rem; color:var(--muted); margin-top:2px;">
-        Already have an account? <a href="login.html" style="color:#fff; font-weight:600; text-decoration:none;">Log in</a>
+        Already have an account? <a href="login.html" style="color:#fff; font-weight:600; text-decoration:none;">Log
+          in</a>
       </p>
 
     </form>
@@ -454,7 +463,7 @@
         setTimeout(() => document.getElementById('input-username').focus(), 50);
       } else if (currentStep === 4) {
         titleEl.textContent = "Set your password";
-        btn.innerHTML = `<span>Enter Arena 🚀</span>`;
+        btn.innerHTML = `<span>Enter Arena</span>`;
         btn.classList.add('final');
         document.getElementById('step-4').style.display = 'block';
         setTimeout(() => document.getElementById('input-password').focus(), 50);
@@ -555,6 +564,7 @@
         err.classList.remove('visible');
         userData.password = val;
 
+        const btn = document.getElementById('btn-action');
         btn.innerHTML = `<span>Creating Account... ⚡</span>`;
         btn.disabled = true;
 
@@ -574,6 +584,21 @@
         // Store user in local registered database fallback
         try {
           const registeredUsers = JSON.parse(localStorage.getItem('scrim_registered_users') || '[]');
+
+          const userExists = registeredUsers.find(u =>
+            u.username.toLowerCase() === userData.username.toLowerCase() ||
+            u.email.toLowerCase() === userData.email.toLowerCase()
+          );
+
+          if (userExists) {
+            btn.innerHTML = `<span>Create Account</span>`;
+            btn.disabled = false;
+            err.textContent = 'A user with this email or username already exists.';
+            err.classList.add('visible');
+            pwdInput.classList.add('error');
+            return;
+          }
+
           registeredUsers.push({
             name: userData.name,
             email: userData.email,
@@ -584,7 +609,7 @@
             createdAt: new Date().toISOString()
           });
           localStorage.setItem('scrim_registered_users', JSON.stringify(registeredUsers));
-        } catch(e) {}
+        } catch (e) { }
 
         // Prompt user to login
         btn.innerHTML = `<span>Account Created ✓</span>`;

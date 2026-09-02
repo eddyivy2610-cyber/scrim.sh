@@ -4,7 +4,7 @@
 ========================================================== */
 
 .contest-studio-page {
-  min-height: calc(100vh - 64px);
+  min-height: calc(var(--viewport-height) - var(--nav-height));
   background: var(--bg);
   padding: 32px 36px 80px;
   display: flex;

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+          <!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -1009,6 +1009,7 @@
         status: 'Live',
         xpReward: 300,
         createdAt: new Date().toISOString()
+      };
       if (window.ScrimAPI) {
         try {
           await window.ScrimAPI.createContest({ title, slug });
@@ -1021,6 +1022,20 @@
 
     function closeModal() {
       document.getElementById('launch-modal').classList.remove('open');
+    }
+
+    function checkGuestGuard() {
+      const token = localStorage.getItem('scrim_token') || sessionStorage.getItem('scrim_token');
+      const user = localStorage.getItem('scrim_user') || sessionStorage.getItem('scrim_user');
+      if (!token || !user) {
+        if (window.showAuthModal) {
+          window.showAuthModal("You need to be signed in to submit your project and enter contests.");
+        } else {
+          window.location.href = 'login.html?returnUrl=' + encodeURIComponent(location.href);
+        }
+        return false;
+      }
+      return true;
     }
 
     function saveDraft() {
